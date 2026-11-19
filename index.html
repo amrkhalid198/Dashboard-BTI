@@ -370,17 +370,37 @@ $('signout').onclick = async () => { await sb.auth.signOut(); location.reload();
 $('refresh').onclick = () => { load(); toast('Refreshed'); };
 
 /* ── data ── */
+const SPARK_WEEKS = 8;
+
+async function loadRecentSessions() {
+  const now = Date.now();
+  const since = iso(now - SPARK_WEEKS * 7 * DAY);
+  const through = iso(now);
+  const pageSize = 250;
+  const sessions = [];
+  for (let offset = 0; ; offset += pageSize) {
+    const {data, error} = await sb.from('session_logs').select('user_id,session_date')
+      .gte('session_date', since).lte('session_date', through)
+      .order('session_date').order('id').range(offset, offset + pageSize - 1);
+    if (error) return {error};
+    sessions.push(...data);
+    if (data.length < pageSize) return {data:sessions};
+  }
+}
+
 async function load(){
   const [r, l, g] = await Promise.all([
     sb.from('admin_roster').select('*'),
-    sb.from('session_logs').select('user_id,session_date,pain').order('session_date'),
+    loadRecentSessions(),
     sb.from('access_grants').select('user_email')
   ]);
   if(r.error) return toast(r.error.message, true);
   if(!r.data.length){
     return toast('Signed in, but this account is not an admin.', true);
   }
-  roster = r.data; logs = l.data || [];
+  roster = r.data;
+  if (!l.error) logs = l.data;
+  else toast('Recent session activity could not be refreshed.', true);
   // access_grants keys on the email text, not on a user id — so the ledger
   // survives an athlete being deleted and re-created at the same address.
   grantedEmails = new Set((g.data || []).map(x => String(x.user_email || '').trim().toLowerCase()));
@@ -523,7 +543,7 @@ function render(){
     // 8-week session spark
     const mine = logs.filter(l => l.user_id === a.id);
     const now = Date.now();
-    const weeks = Array.from({length:8},(_,i)=>{
+    const weeks = Array.from({length:SPARK_WEEKS},(_,i)=>{
       const end = now - i*7*DAY, start = end - 7*DAY;
       return mine.filter(l=>{ const t=new Date(l.session_date).getTime(); return t>start && t<=end; }).length;
     }).reverse();
