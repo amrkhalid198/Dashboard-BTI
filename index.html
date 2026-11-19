@@ -159,6 +159,10 @@ input::placeholder{color:var(--dim)}
   background:var(--raise);border:1px solid var(--line);padding:12px 18px;border-radius:11px;
   font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.22s;max-width:90vw;text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#w-phase-advance{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
+#w-phase-advance small{color:var(--ash);font-size:12.5px;flex:1 1 170px}
+#phase-advance{color:var(--ember);min-height:38px}
+#phase-advance:disabled{cursor:default;opacity:.55}
 #toast.err{border-color:#4E2320;color:#FFB3AB}
 
 #login{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:26px;max-width:400px;margin:0 auto}
@@ -216,7 +220,13 @@ input::placeholder{color:var(--dim)}
     <a class="iconbtn" id="sh-mail" style="flex:1;text-align:center;padding:11px">Email</a>
   </div>
 
-  <div class="clin" id="sh-clin"></div>
+  <div class="clin" id="sh-clin">
+    <div id="sh-clin-rows"></div>
+    <div class="hide" id="w-phase-advance">
+      <small id="phase-advance-help">Use after you’ve verified the athlete meets the current phase’s exit criteria.</small>
+      <button type="button" class="qbtn" id="phase-advance" aria-describedby="phase-advance-help">Advance to next phase</button>
+    </div>
+  </div>
 
   <div class="field hide" id="w-email"><label>Email (required)</label>
     <input id="f-email" type="email" inputmode="email" placeholder="athlete@example.com" autocomplete="off"></div>
@@ -395,7 +405,7 @@ async function edgeFn(action, payload){
     });
   } catch(e){ return { error: { message: 'Network error — ' + e.message } }; }
   try { body = await res.json(); } catch {}
-  if(!res.ok) return { error: { message: body.detail || body.error || body.message || ('HTTP ' + res.status) } };
+  if(!res.ok) return { error: { code: body.error, message: body.detail || body.error || body.message || ('HTTP ' + res.status) } };
   return { data: body };
 }
 
@@ -583,8 +593,60 @@ const setExpiry = (id, isoOrNull) =>
 /* The sheet is one component in two modes. `edit` is the original athlete
    sheet; `new` reuses the same fields to create an athlete. setMode() is the
    only place that decides what each mode shows. */
+const pendingPhaseAdvances = new Set();
+
+function renderPhaseAdvance() {
+  const phase = editing?.current_phase;
+  const available = mode === 'edit' && Number.isInteger(phase) && phase >= 0 && phase < 3;
+  $('w-phase-advance').classList.toggle('hide', !available);
+  const button = $('phase-advance');
+  if (available) {
+    button.disabled = pendingPhaseAdvances.has(editing.id);
+    button.textContent = button.disabled ? 'Advancing…' : 'Advance to Phase ' + (phase + 2);
+  }
+}
+
+$('phase-advance').onclick = async () => {
+  const athlete = editing;
+  if (mode !== 'edit' || !athlete || pendingPhaseAdvances.has(athlete.id)) return;
+  const phase = athlete.current_phase;
+  if (!Number.isInteger(phase) || phase < 0 || phase >= 3) return;
+  const name = athlete.full_name || athlete.email;
+  if (!window.confirm('Advance ' + name + ' from Phase ' + (phase + 1) + ' to Phase ' + (phase + 2)
+    + '?\n\nConfirm that the athlete meets the exit criteria for their current phase.')) return;
+
+  pendingPhaseAdvances.add(athlete.id);
+  renderPhaseAdvance();
+  const {data, error} = await edgeFn('advance_phase', {user_id: athlete.id, expected_phase: phase})
+    .catch(() => ({error: {message: 'Could not verify the new phase. Reopen the athlete to check it.'}}));
+  pendingPhaseAdvances.delete(athlete.id);
+  if (error || data?.current_phase !== phase + 1) {
+    renderPhaseAdvance();
+    if (error?.code === 'PHASE_CHANGED' && editing?.id === athlete.id) {
+      $('phase-advance').disabled = true;
+      load();
+    }
+    return toast(error?.message || 'Could not verify the new phase. Reopen the athlete to check it.', true);
+  }
+
+  athlete.current_phase = data.current_phase;
+  const rosterEntry = roster.find(entry => entry.id === athlete.id);
+  if (rosterEntry) rosterEntry.current_phase = Math.max(rosterEntry.current_phase ?? 0, data.current_phase);
+  if (editing?.id === athlete.id) {
+    editing.current_phase = Math.max(editing.current_phase, data.current_phase);
+    const displayPhase = (editing.current_phase + 1) + ' of 4';
+    $('sh-phase').textContent = displayPhase;
+    $('d-phase').textContent = 'phase ' + displayPhase;
+    renderPhaseAdvance();
+  }
+  render();
+  toast(name + ' advanced to Phase ' + (data.current_phase + 1) + '. Ask them to reopen the program.');
+};
+
+
 function setMode(next){
   mode = next;
+  renderPhaseAdvance();
   const isNew = next === 'new';
   $('w-email').classList.toggle('hide', !isNew);
   $('w-payment').classList.toggle('hide', !isNew);
@@ -625,7 +687,7 @@ function open(a){
   $('sh-wa').className = 'iconbtn' + (wa ? '' : ' off');
   $('sh-mail').href = 'mailto:' + a.email;
 
-  $('sh-clin').innerHTML = [
+  $('sh-clin-rows').innerHTML = [
     ['Joined', fmt(a.created_at)],
     ['Program started', a.start_date ? fmt(a.start_date) : 'never'],
     ['Last active', a.last_active ? fmt(a.last_active) + ' · ' + a.days_inactive + 'd ago' : '—'],
@@ -635,7 +697,7 @@ function open(a){
     ['Assessments', a.assessments],
     ['Safety brief read', a.safety_read ? 'yes' : 'no'],
     ['Return to sport', a.rts_cleared ? 'cleared' : 'not cleared']
-  ].map(([k,v]) => `<div class="row"><span>${k}</span><span class="mono">${esc(v)}</span></div>`).join('');
+  ].map(([k,v]) => `<div class="row"><span>${k}</span><span class="mono"${k === 'Phase' ? ' id="sh-phase"' : ''}>${esc(v)}</span></div>`).join('');
 
   $('f-name').value   = a.full_name || '';
   $('f-phone').value  = a.phone_wa || '';
@@ -651,7 +713,7 @@ function open(a){
     ['Pain scores', '<span id="d-pain">…</span>'],
     ['Program progress', a.started ? 'phase ' + ((a.current_phase ?? 0) + 1) + ' of 4' : 'none'],
     ['The login', esc(a.email)]
-  ].map(([k,v]) => `<div class="row"><span>${k}</span><span class="mono">${v}</span></div>`).join('');
+  ].map(([k,v]) => `<div class="row"><span>${k}</span><span class="mono"${k === 'Program progress' ? ' id="d-phase"' : ''}>${v}</span></div>`).join('');
   sb.from('pain_scores').select('id', { count:'exact', head:true }).eq('user_id', a.id)
     .then(({ count }) => { const el = $('d-pain'); if(el) el.textContent = count ?? '—'; });
   $('d-confirm').value = '';
