@@ -6,259 +6,826 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="BTI Control" />
-<meta name="theme-color" content="#0A0C0D" />
-<title>BTI · Control</title>
+<meta name="theme-color" content="#0E1012" />
+<link rel="icon" type="image/png" href="https://app.behindtheinjury.com/brand-icon-192.png" />
+<link rel="apple-touch-icon" href="https://app.behindtheinjury.com/brand-icon-192.png" />
+<title>Behind The Injury — Control</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700;800;900&family=Bebas+Neue&family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{
-  --void:#0A0C0D; --panel:#131719; --raise:#1B2023; --line:#262C31;
-  --ember:#E8663D; --bone:#F2F4F5; --ash:#8E979E; --dim:#5C666D;
-  --ok:#3DC98A; --warn:#E8B33D; --bad:#E84D3D;
+:root {
+  --obs: #0E1012;
+  --obs-panel: #16191D;
+  --obs-raise: #1E2227;
+  --obs-line: rgba(245, 242, 236, 0.12);
+
+  --chalk: #F5F2EC;
+  --chalk-pure: #FFFFFF;
+  --chalk-soft: #EAE4DA;
+  --chalk-line: rgba(17, 19, 21, 0.11);
+
+  --ink: #111315;
+  --ink-mid: #3E4348;
+  --ink-muted: #666C73;
+
+  --ember: #E8663D;
+  --ember-dark: #C84D26;
+  --ember-soft: rgba(232, 102, 61, 0.14);
+
+  --good: #168A57;
+  --good-soft: rgba(22, 138, 87, 0.12);
+  --warn: #B86B00;
+  --warn-soft: rgba(232, 152, 20, 0.16);
+  --bad: #C92A2A;
+  --bad-soft: rgba(201, 42, 42, 0.12);
+
+  --font-head: 'Alexandria', 'Cairo', sans-serif;
+  --font-body: 'IBM Plex Sans Arabic', 'Cairo', system-ui, sans-serif;
+  --font-num: 'Bebas Neue', 'Alexandria', sans-serif;
+  --ease: cubic-bezier(.2, .8, .2, 1);
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0}
-body{
-  background:var(--void);color:var(--bone);
-  font-family:'Cairo',system-ui,sans-serif;font-size:15px;line-height:1.45;
-  padding-bottom:env(safe-area-inset-bottom);overscroll-behavior-y:none;
+
+*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--obs);
+  color: var(--chalk);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: env(safe-area-inset-bottom);
+  overflow-x: hidden;
 }
-button,input,select,textarea{font-family:inherit;font-size:16px}
-.mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
-.hide{display:none!important}
-:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+button, input, textarea, select { font: inherit; color: inherit; }
+input, textarea, select { font-size: 16px; } /* prevents iOS zoom on focus */
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+.hide { display: none !important; }
+.num { font-family: var(--font-num); letter-spacing: .03em; font-variant-numeric: tabular-nums; }
+.ar { direction: rtl; text-align: right; }
 
-/* header */
-header{position:sticky;top:0;z-index:20;background:var(--void);border-bottom:1px solid var(--line);
-  padding:calc(env(safe-area-inset-top) + 14px) 18px 0}
-.hrow{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1100px;margin:0 auto}
-.logo{font-size:16px;font-weight:800;letter-spacing:-.3px}
-.logo span{color:var(--ember)}
-.hbtns{display:flex;gap:7px}
-.ghost{background:none;border:1px solid var(--line);color:var(--ash);border-radius:9px;
-  padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer}
-.ghost:active{background:var(--raise)}
-.ghost.accent{border-color:var(--ember);color:var(--ember)}
-.two.one{grid-template-columns:1fr}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-nav{display:flex;gap:22px;max-width:1100px;margin:14px auto 0}
-nav button{background:none;border:none;color:var(--dim);font-size:14px;font-weight:700;
-  padding:0 0 11px;cursor:pointer;border-bottom:2px solid transparent}
-nav button.on{color:var(--bone);border-bottom-color:var(--ember)}
+/* ── LOGIN SCREEN ──────────────────────────────────────────────────────── */
+#login {
+  min-height: 100dvh; display: flex; align-items: center; justify-content: center;
+  padding: 24px 18px;
+}
+.login-card {
+  width: 100%; max-width: 410px;
+  background: var(--chalk); color: var(--ink);
+  border-radius: 26px; padding: 30px 26px;
+  box-shadow: 0 24px 60px rgba(0,0,0,.55);
+}
+.login-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+.login-brand img { width: 42px; height: 42px; border-radius: 11px; object-fit: cover; background: var(--obs); }
+.login-brand h1 { font-family: var(--font-head); font-size: 20px; font-weight: 800; margin: 0; color: var(--ink); line-height: 1.2; }
+.login-brand h1 span { color: var(--ember); }
+.login-brand p { font-size: 13px; color: var(--ink-muted); margin: 2px 0 0; }
 
-main{max-width:1100px;margin:0 auto;padding:20px 18px 80px}
-.eyebrow{font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--dim);margin:0 0 12px}
+/* ── HEADER ────────────────────────────────────────────────────────────── */
+header {
+  position: sticky; top: 0; z-index: 30;
+  background: rgba(14, 16, 18, 0.92);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--obs-line);
+  padding-top: env(safe-area-inset-top);
+}
+.h-wrap {
+  max-width: 1220px; margin: 0 auto; padding: 12px 18px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-logo {
+  width: 36px; height: 36px; border-radius: 10px; object-fit: cover;
+  background: var(--obs-panel); border: 1px solid var(--obs-line); flex: 0 0 auto;
+}
+.brand-fallback {
+  width: 36px; height: 36px; border-radius: 10px; background: var(--ember); color: var(--ink);
+  display: grid; place-items: center; font-family: var(--font-num); font-size: 19px; flex: 0 0 auto;
+}
+.brand-name { font-family: var(--font-head); font-size: 16px; font-weight: 800; color: var(--chalk); letter-spacing: -.01em; white-space: nowrap; }
+.brand-name span { color: var(--ember); }
 
-/* attention */
-.attn{border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden;margin-bottom:22px}
-.attn-h{padding:16px 18px 14px;border-bottom:1px solid var(--line)}
-.attn-h h2{margin:0;font-size:19px;font-weight:800;letter-spacing:-.3px}
-.attn-h p{margin:3px 0 0;font-size:13px;color:var(--ash)}
-.flag{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line);cursor:pointer}
-.flag:last-child{border-bottom:none}
-.flag:active{background:var(--raise)}
-.flag .why{flex:0 0 auto;width:4px;align-self:stretch;border-radius:99px;margin:-2px 0}
-.flag .body{flex:1;min-width:0}
-.flag .who{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.flag .reason{font-size:12.5px;color:var(--ash);margin-top:1px}
-.flag .act{display:flex;gap:6px;flex:0 0 auto}
-.iconbtn{background:var(--raise);border:1px solid var(--line);color:var(--ash);border-radius:9px;
-  padding:8px 11px;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
-.iconbtn.off{opacity:.35;pointer-events:none}
-.iconbtn.grant{background:#2E1409;border-color:var(--ember);color:var(--ember)}
-.iconbtn:disabled{opacity:.5;pointer-events:none}
-.allclear{padding:34px 18px;text-align:center;color:var(--dim);font-size:14px}
+.top-switch {
+  display: inline-flex; background: var(--obs-panel); border: 1px solid var(--obs-line);
+  border-radius: 999px; padding: 3px; gap: 3px;
+}
+.top-switch button {
+  border: none; background: transparent; color: rgba(245, 242, 236, 0.74);
+  padding: 7px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 700;
+  cursor: pointer; transition: all .15s var(--ease); white-space: nowrap;
+}
+.top-switch button.on { background: var(--chalk); color: var(--ink); }
 
-/* vitals */
-.vitals{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
-  border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:26px}
-@media(min-width:720px){.vitals{grid-template-columns:repeat(6,1fr)}}
-.vital{background:var(--panel);padding:15px 14px}
-.vital .n{font-size:26px;font-weight:600;letter-spacing:-1px;line-height:1.1}
-.vital .l{font-size:10.5px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--dim);margin-top:4px}
-.vital .n.acc{color:var(--ember)}
+.h-acts { display: flex; align-items: center; gap: 7px; }
 
-/* case cards */
-.case{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:16px;margin-bottom:11px;cursor:pointer}
-.case:active{background:var(--raise)}
-.case-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
-.nm{font-size:16.5px;font-weight:700;letter-spacing:-.2px}
-.em{font-size:12.5px;color:var(--ash);word-break:break-all;margin-top:1px}
-.pill{flex:0 0 auto;font-size:11px;font-weight:800;letter-spacing:.4px;padding:4px 9px;border-radius:99px;border:1px solid;white-space:nowrap}
-.p-ok{color:var(--ok);border-color:#1E4E39;background:#0E241A}
-.p-warn{color:var(--warn);border-color:#4E4322;background:#241F0E}
-.p-bad{color:var(--bad);border-color:#4E2320;background:#240E0E}
-/* solid, not outlined — NEVER GRANTED must not read as just another red */
-.p-crit{color:#FFE9E6;border-color:#8C2A20;background:#7A1F18}
-.p-dead{color:var(--dim);border-color:var(--line);background:var(--raise)}
+/* ── BUTTONS ───────────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid transparent;
+  font-size: 13.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  transition: transform .08s var(--ease), background .15s var(--ease), border-color .15s var(--ease);
+}
+.btn:active { transform: scale(.97); }
+.btn:disabled { opacity: .45; pointer-events: none; }
+.btn-ember { background: var(--ember); color: var(--ink); }
+.btn-ember:hover { background: #F17952; }
+.btn-ink { background: var(--ink); color: var(--chalk); }
+.btn-ink:hover { background: #23272C; }
+.btn-obs { background: var(--obs-panel); border-color: var(--obs-line); color: var(--chalk); }
+.btn-obs:hover { border-color: rgba(245,242,236,.35); }
+.btn-chalk-out { background: var(--chalk-pure); border-color: rgba(17,19,21,.18); color: var(--ink); }
+.btn-chalk-out:hover { border-color: var(--ink); }
+.btn-ok-light { background: var(--good-soft); border-color: rgba(22,138,87,.34); color: var(--good); }
+.btn-danger { background: var(--bad); color: #FFFFFF; }
+.btn-sm { min-height: 36px; padding: 0 13px; font-size: 12.5px; }
+.btn-icon { width: 38px; min-height: 38px; padding: 0; }
 
-.metrics{display:flex;gap:20px;margin-top:14px;flex-wrap:wrap}
-.metric .v{font-size:16px;font-weight:600}
-.metric .k{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--dim)}
+/* ── MIGRATION BANNER ──────────────────────────────────────────────────── */
+.mig-banner {
+  max-width: 1220px; margin: 14px auto 0; padding: 0 18px;
+}
+.mig-inner {
+  background: var(--obs-panel); border: 1px solid rgba(232,102,61,.45); border-radius: 14px;
+  padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  font-size: 13px; color: var(--chalk);
+}
+.mig-inner code { background: var(--obs); padding: 2px 7px; border-radius: 6px; color: var(--ember); font-size: 12px; }
 
-/* phase ladder — signature */
-.ladder{display:flex;gap:3px;margin-top:14px}
-.rung{flex:1;height:6px;border-radius:2px;background:var(--raise);position:relative;overflow:hidden}
-.rung.done{background:var(--ember)}
-.rung.now{background:var(--ember);animation:pulse 2.4s ease-in-out infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
-.ladder-l{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:6px}
+/* ── MAIN CONTAINER ────────────────────────────────────────────────────── */
+main { max-width: 1220px; margin: 0 auto; padding: 22px 18px 88px; }
 
-/* runway */
-.track{height:4px;background:var(--raise);border-radius:99px;overflow:hidden;margin-top:12px}
-.fill{height:100%;border-radius:99px}
-.f-ok{background:var(--ok)}.f-warn{background:var(--warn)}.f-bad{background:var(--bad)}
+.sec-head {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
+  margin: 0 0 14px; flex-wrap: wrap;
+}
+.sec-head h2 {
+  font-family: var(--font-head); font-size: 21px; font-weight: 800; color: var(--chalk);
+  margin: 0; letter-spacing: -.01em;
+}
+.sec-head p { font-size: 13.5px; color: rgba(245,242,236,.68); margin: 3px 0 0; }
 
-/* spark */
-.spark{display:flex;align-items:flex-end;gap:2px;height:26px;margin-top:12px}
-.spark i{flex:1;background:var(--raise);border-radius:1px;min-height:2px}
-.spark i.on{background:var(--ember)}
+/* ── BENTO VISUAL OVERVIEW ─────────────────────────────────────────────── */
+.bento { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 32px; }
+@media (min-width: 920px) { .bento { grid-template-columns: 1.35fr 1fr 1.15fr; gap: 16px; } }
 
-/* codes */
-.code{display:flex;align-items:center;justify-content:space-between;gap:12px;
-  border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:14px 16px;margin-bottom:9px}
-.code .c{font-size:17px;font-weight:600;letter-spacing:2px}
-.code .meta{font-size:12px;color:var(--dim);margin-top:2px}
+.chalk-card {
+  background: var(--chalk); color: var(--ink);
+  border-radius: 22px; padding: 20px 22px;
+  box-shadow: 0 14px 36px -20px rgba(0, 0, 0, .65);
+}
+.ember-card {
+  background: var(--ember); color: var(--ink);
+  border-radius: 22px; padding: 20px 22px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+}
+.card-tag {
+  font-size: 11.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase;
+  color: var(--ink-muted); margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.ember-card .card-tag { color: rgba(17, 19, 21, .74); }
 
-/* sheet */
-.scrim{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:40;opacity:0;pointer-events:none;transition:opacity .22s}
-.scrim.open{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--panel);
-  border-top:1px solid var(--line);border-radius:22px 22px 0 0;
-  padding:8px 18px calc(env(safe-area-inset-bottom) + 22px);
-  max-height:93vh;overflow-y:auto;transform:translateY(101%);
-  transition:transform .3s cubic-bezier(.2,.85,.25,1)}
-.sheet.open{transform:translateY(0)}
-@media(min-width:760px){.sheet{max-width:580px;margin:0 auto;border-radius:20px;bottom:26px;left:18px;right:18px}}
-.grab{width:36px;height:4px;background:var(--line);border-radius:99px;margin:6px auto 18px}
-.sheet h2{font-size:20px;margin:0;font-weight:800;letter-spacing:-.3px}
-.sheet .sub{font-size:13px;color:var(--ash);margin:2px 0 18px;word-break:break-all}
-label{display:block;font-size:10.5px;color:var(--dim);font-weight:700;margin:0 0 6px;letter-spacing:1px;text-transform:uppercase}
-.field{margin-bottom:13px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-input,select{width:100%;background:var(--void);border:1px solid var(--line);color:var(--bone);
-  border-radius:11px;padding:11px 13px;outline:none}
-input:focus,select:focus{border-color:var(--ember)}
-input::placeholder{color:var(--dim)}
-.quick{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
-.qbtn{background:var(--raise);border:1px solid var(--line);color:var(--ash);border-radius:9px;
-  padding:8px 12px;font-size:12.5px;font-weight:700;cursor:pointer}
-.qbtn:active{border-color:var(--ember);color:var(--ember)}
-.clin{background:var(--void);border:1px solid var(--line);border-radius:13px;padding:14px;margin:16px 0}
-.clin .row{display:flex;justify-content:space-between;padding:6px 0;font-size:13.5px}
-.clin .row span:first-child{color:var(--ash)}
-.actions{display:flex;gap:9px;margin-top:18px}
-.btn{flex:1;border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:800;cursor:pointer}
-.primary{background:var(--ember);color:#160803}
-.primary:disabled{opacity:.5}
-.sec{background:var(--raise);color:var(--ash);border:1px solid var(--line)}
+.big-stat { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.big-stat .n { font-family: var(--font-num); font-size: 50px; line-height: .92; color: var(--ink); }
+.big-stat .lbl { font-size: 13.5px; font-weight: 600; color: var(--ink-mid); }
+.delta-pill {
+  font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+  background: var(--good-soft); color: var(--good);
+}
+.delta-pill.down { background: var(--bad-soft); color: var(--bad); }
 
-#toast{position:fixed;left:50%;transform:translateX(-50%) translateY(16px);
-  bottom:calc(env(safe-area-inset-bottom) + 26px);z-index:80;
-  background:var(--raise);border:1px solid var(--line);padding:12px 18px;border-radius:11px;
-  font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.22s;max-width:90vw;text-align:center}
-#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-#w-phase-advance{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
-#w-phase-advance small{color:var(--ash);font-size:12.5px;flex:1 1 170px}
-#phase-advance{color:var(--ember);min-height:38px}
-#phase-advance:disabled{cursor:default;opacity:.55}
-#toast.err{border-color:#4E2320;color:#FFB3AB}
+/* 6-Week Sessions Bar Chart */
+.chart-bars {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;
+  align-items: end; height: 112px; padding-top: 10px;
+}
+.cb-col { display: flex; flex-direction: column; align-items: center; gap: 5px; height: 100%; justify-content: flex-end; }
+.cb-val { font-family: var(--font-num); font-size: 16px; color: var(--ink-mid); line-height: 1; }
+.cb-bar {
+  width: 100%; max-width: 34px; min-height: 6px; border-radius: 8px 8px 4px 4px;
+  background: var(--chalk-soft); transition: height .35s var(--ease);
+}
+.cb-col.now .cb-bar { background: var(--ember); }
+.cb-col.now .cb-val { color: var(--ember-dark); }
+.cb-lbl { font-size: 11px; font-weight: 700; color: var(--ink-muted); }
 
-#login{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:26px;max-width:400px;margin:0 auto}
-#login .logo{font-size:28px;letter-spacing:-.8px;margin-bottom:3px}
-#login p{color:var(--dim);font-size:13.5px;margin:0 0 30px}
-.skel{height:88px;border-radius:16px;background:var(--panel);border:1px solid var(--line);margin-bottom:11px;
-  animation:pulse 1.4s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Donut Chart */
+.donut-wrap { display: flex; align-items: center; gap: 18px; margin-top: 6px; }
+.donut-svg { width: 116px; height: 116px; flex: 0 0 auto; }
+.legend { display: flex; flex-direction: column; gap: 7px; flex: 1; min-width: 0; }
+.leg-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--ink); }
+.leg-l { display: flex; align-items: center; gap: 8px; }
+.leg-dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
+
+/* ── VIP HORIZONTAL SCROLL DECK ────────────────────────────────────────── */
+.scroll-controls { display: flex; gap: 7px; }
+.scroll-btn {
+  width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--obs-line);
+  background: var(--obs-panel); color: var(--chalk); display: grid; place-items: center;
+  font-size: 19px; cursor: pointer; transition: background .14s;
+}
+.scroll-btn:hover { background: var(--chalk); color: var(--ink); }
+
+.vip-deck {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px;
+  margin-bottom: 30px;
+}
+@media (max-width: 680px) {
+  .vip-deck {
+    display: flex; overflow-x: auto; padding: 4px 2px 14px;
+    scroll-snap-type: x mandatory;
+  }
+}
+
+.vip-card {
+  flex: 0 0 min(334px, calc(100vw - 40px)); scroll-snap-align: start;
+  background: var(--chalk); color: var(--ink);
+  border-radius: 22px; padding: 18px 20px;
+  display: flex; flex-direction: column; gap: 13px;
+  cursor: pointer; transition: transform .16s var(--ease), box-shadow .16s var(--ease);
+}
+.vip-card:hover { transform: translateY(-2px); box-shadow: 0 20px 40px -20px rgba(0,0,0,.85); }
+
+.vc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.vc-name { font-family: var(--font-head); font-size: 17.5px; font-weight: 800; color: var(--ink); margin: 0; line-height: 1.25; }
+.vc-meta { font-size: 12.5px; font-weight: 600; color: var(--ink-muted); margin-top: 3px; }
+
+/* Circular Ring Gauge */
+.ring-box { position: relative; flex: 0 0 auto; }
+.ring-box svg { display: block; transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: var(--chalk-soft); stroke-width: 7; }
+.ring-fg { fill: none; stroke: var(--ember); stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset .4s var(--ease); }
+.ring-fg.full { stroke: var(--good); }
+.ring-txt {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  line-height: 1;
+}
+.ring-txt strong { font-family: var(--font-num); color: var(--ink); }
+.ring-txt span { font-size: 9.5px; font-weight: 700; color: var(--ink-muted); text-transform: uppercase; }
+
+/* 4-week adherence box inside VIP card */
+.w4-visual {
+  background: var(--chalk-pure); border: 1px solid var(--chalk-line);
+  border-radius: 16px; padding: 11px 13px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.w4-left { display: flex; flex-direction: column; gap: 6px; }
+.w4-left .lbl { font-size: 11px; font-weight: 700; color: var(--ink-muted); }
+.slots-row { display: flex; gap: 5px; }
+.slot-pill {
+  width: 27px; height: 24px; border-radius: 7px; display: grid; place-items: center;
+  font-size: 11.5px; font-weight: 800; background: var(--chalk-soft); color: var(--ink-muted);
+}
+.slot-pill.on { background: var(--ember); color: var(--chalk-pure); }
+.slot-pill.on.full { background: var(--good); color: var(--chalk-pure); }
+
+.mini-bars { display: flex; align-items: flex-end; gap: 6px; height: 42px; }
+.mb-c { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.mb-b { width: 12px; border-radius: 4px; background: var(--chalk-soft); min-height: 4px; }
+.mb-b.hit { background: var(--good); }
+.mb-b.now { background: var(--ember); }
+.mb-l { font-size: 9.5px; font-weight: 700; color: var(--ink-muted); }
+
+/* Test Progress Bars */
+.test-bars { display: flex; flex-direction: column; gap: 8px; }
+.tb-row { display: flex; flex-direction: column; gap: 4px; }
+.tb-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 700; color: var(--ink); }
+.tb-head span:last-child { color: var(--ink-mid); white-space: nowrap; }
+.tb-track { height: 7px; border-radius: 99px; background: var(--chalk-soft); overflow: hidden; }
+.tb-fill { height: 100%; border-radius: 99px; background: var(--ink); }
+.tb-fill.ok { background: var(--good); }
+.tb-fill.ember { background: var(--ember); }
+
+.vc-foot { display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid var(--chalk-line); margin-top: auto; }
+
+.empty-vip {
+  background: var(--obs-panel); border: 1px dashed var(--obs-line); border-radius: 20px;
+  padding: 26px 20px; text-align: center; color: rgba(245,242,236,.7); font-size: 14px; width: 100%;
+}
+
+/* ── ATTENTION STRIP ───────────────────────────────────────────────────── */
+.attn-strip {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 11px;
+  margin-bottom: 32px;
+}
+.attn-pill-card {
+  background: var(--obs-panel); border: 1px solid var(--obs-line);
+  border-radius: 18px; padding: 13px 15px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  cursor: pointer; transition: border-color .15s;
+}
+.attn-pill-card:hover { border-color: var(--ember); }
+.attn-dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
+.attn-dot.crit, .attn-dot.bad { background: #F87171; }
+.attn-dot.warn { background: var(--ember); }
+
+/* ── ALL ATHLETES ──────────────────────────────────────────────────────── */
+.filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.pills-group { display: flex; gap: 6px; flex-wrap: wrap; }
+.fpill {
+  border: 1px solid var(--obs-line); background: var(--obs-panel); color: rgba(245,242,236,.82);
+  padding: 7px 15px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.fpill.on { background: var(--ember); border-color: var(--ember); color: var(--ink); }
+
+.search-in {
+  height: 40px; width: 280px; max-width: 100%;
+  background: var(--obs-panel); border: 1px solid var(--obs-line); border-radius: 999px;
+  padding: 0 16px; color: var(--chalk); font-size: 15px; outline: none;
+}
+.search-in:focus { border-color: var(--ember); }
+.search-in::placeholder { color: rgba(245,242,236,.45); }
+
+.ath-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; margin-bottom: 34px; }
+.ath-card {
+  background: var(--chalk); color: var(--ink); border-radius: 22px; padding: 18px 20px;
+  display: flex; flex-direction: column; gap: 13px; cursor: pointer;
+  transition: transform .14s var(--ease), box-shadow .14s var(--ease);
+}
+.ath-card:hover { transform: translateY(-2px); box-shadow: 0 18px 36px -20px rgba(0,0,0,.75); }
+
+.phase-ladder { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.phase-ladder i { height: 6px; border-radius: 99px; background: var(--chalk-soft); display: block; }
+.phase-ladder i.done { background: var(--ink); }
+.phase-ladder i.now { background: var(--ember); }
+
+.ath-stats {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  background: var(--chalk-pure); border: 1px solid var(--chalk-line);
+  border-radius: 14px; padding: 10px 8px; text-align: center;
+}
+.as-item .av { font-family: var(--font-num); font-size: 22px; line-height: 1; color: var(--ink); }
+.as-item .ak { font-size: 10.5px; font-weight: 700; color: var(--ink-muted); margin-top: 2px; text-transform: uppercase; letter-spacing: .04em; }
+
+.ath-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding-top: 10px; border-top: 1px solid var(--chalk-line);
+}
+
+.drawer-tabs {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+  background: var(--chalk-soft); border-radius: 14px; padding: 4px; margin-bottom: 14px;
+}
+.drawer-tabs button {
+  border: none; background: transparent; color: var(--ink-mid); font-size: 13px; font-weight: 800;
+  padding: 8px 6px; border-radius: 10px; cursor: pointer; transition: all .14s var(--ease);
+}
+.drawer-tabs button.on { background: var(--ink); color: var(--chalk); }
+
+.tag {
+  display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
+  font-size: 11px; font-weight: 800; white-space: nowrap;
+}
+.t-vip { background: var(--ember); color: var(--ink); }
+.t-ok { background: var(--good-soft); color: var(--good); }
+.t-warn { background: var(--warn-soft); color: var(--warn); }
+.t-bad { background: var(--bad-soft); color: var(--bad); }
+.t-crit { background: var(--bad); color: #FFFFFF; }
+.t-muted { background: var(--chalk-soft); color: var(--ink-mid); }
+
+.pain-meter { display: flex; align-items: center; gap: 8px; }
+.pm-track { flex: 1; height: 6px; background: var(--chalk-soft); border-radius: 99px; overflow: hidden; }
+.pm-fill { height: 100%; border-radius: 99px; }
+
+/* ── BROADCAST WA QUEUE ────────────────────────────────────────────────── */
+.bc-wa-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 11px 0; border-top: 1px solid var(--chalk-line); flex-wrap: wrap;
+}
+.bc-wa-row:first-child { border-top: none; }
+
+/* ── SLIDE-OVER DRAWER (Chalk Surface) ─────────────────────────────────── */
+.scrim { position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 40; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.scrim.open { opacity: 1; pointer-events: auto; }
+.drawer {
+  position: fixed; top: 12px; right: 12px; bottom: 12px; width: min(540px, calc(100vw - 24px)); z-index: 50;
+  background: var(--chalk); color: var(--ink); border-radius: 24px;
+  padding: 22px 22px calc(env(safe-area-inset-bottom) + 26px); overflow-y: auto;
+  transform: translateX(112%); transition: transform .28s var(--ease);
+  box-shadow: 0 24px 60px rgba(0,0,0,.55);
+}
+.drawer.open { transform: translateX(0); }
+@media (max-width: 640px) {
+  .drawer {
+    top: auto; left: 0; right: 0; bottom: 0; width: 100%; max-height: 92dvh;
+    border-radius: 24px 24px 0 0;
+    transform: translateY(104%);
+  }
+  .drawer.open { transform: translateY(0); }
+  .h-wrap { padding: 10px 14px; }
+  .brand-name { font-size: 14.5px; }
+  .top-switch { order: 3; width: 100%; justify-content: center; }
+  .top-switch button { flex: 1; text-align: center; }
+  main { padding: 18px 14px 80px; }
+}
+
+.d-sec { padding: 16px 0; border-top: 1px solid var(--chalk-line); }
+.field { margin-bottom: 12px; }
+.field label { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 5px; }
+.in-light, .sel-light {
+  width: 100%; background: var(--chalk-pure); border: 1.5px solid rgba(17,19,21,.16);
+  border-radius: 12px; padding: 10px 13px; color: var(--ink); outline: none;
+}
+.in-light:focus, .sel-light:focus { border-color: var(--ember); }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.two-col.one { grid-template-columns: 1fr; }
+
+.wa-box {
+  width: 100%; min-height: 112px; background: var(--chalk-pure); border: 1.5px solid rgba(17,19,21,.16);
+  border-radius: 14px; padding: 12px 14px; color: var(--ink); font-size: 14.5px; line-height: 1.75;
+  direction: rtl; resize: vertical; outline: none; margin: 10px 0;
+}
+.wa-box:focus { border-color: var(--ember); }
+
+.seg-light { display: inline-flex; background: var(--chalk-soft); border-radius: 999px; padding: 3px; gap: 3px; flex-wrap: wrap; }
+.seg-light button {
+  border: none; background: transparent; color: var(--ink-mid); font-size: 12.5px; font-weight: 700;
+  padding: 6px 13px; border-radius: 999px; cursor: pointer;
+}
+.seg-light button.on { background: var(--ink); color: var(--chalk); }
+
+.info-box {
+  background: var(--chalk-pure); border: 1px solid var(--chalk-line);
+  border-radius: 14px; padding: 12px 14px;
+}
+.info-row { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; font-size: 13.5px; }
+.info-row span:first-child { color: var(--ink-muted); font-weight: 600; }
+.info-row span:last-child { color: var(--ink); font-weight: 700; text-align: right; }
+
+.quick-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.skel { height: 110px; border-radius: 20px; background: var(--obs-panel); border: 1px solid var(--obs-line); animation: pulse 1.3s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.45} }
+
+#toast {
+  position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 22px);
+  transform: translateX(-50%) translateY(16px); z-index: 90;
+  background: var(--chalk); color: var(--ink); padding: 11px 20px; border-radius: 999px;
+  font-size: 13.5px; font-weight: 800; box-shadow: 0 12px 30px rgba(0,0,0,.5);
+  opacity: 0; pointer-events: none; transition: all .18s var(--ease); max-width: 92vw; text-align: center;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+#toast.err { background: var(--bad); color: #FFFFFF; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 
+<!-- LOGIN -->
 <div id="login" class="hide">
-  <div class="logo">Behind The <span>Injury</span></div>
-  <p>Control room</p>
-  <div class="field"><label>Email</label><input id="li-email" type="email" inputmode="email" autocomplete="username"></div>
-  <div class="field"><label>Password</label><input id="li-pass" type="password" autocomplete="current-password"></div>
-  <button id="li-btn" class="btn primary" style="width:100%">Sign in</button>
-</div>
-
-<div id="app" class="hide">
-  <header>
-    <div class="hrow">
-      <div class="logo">Behind The <span>Injury</span></div>
-      <div class="hbtns">
-        <button class="ghost accent" id="add-athlete">+ Athlete</button>
-        <button class="ghost" id="refresh">Refresh</button>
-        <button class="ghost" id="signout">Sign out</button>
+  <div class="login-card">
+    <div class="login-brand">
+      <img src="https://app.behindtheinjury.com/brand-icon-192.png" alt="Behind The Injury" onerror="this.style.display='none'" />
+      <div>
+        <h1>Behind The <span>Injury</span></h1>
+        <p>Clinical Control Room</p>
       </div>
     </div>
-    <nav>
-      <button class="on" data-v="roster">Roster</button>
-    </nav>
+    <div class="field"><label>Admin Email</label><input id="li-email" class="in-light" type="email" inputmode="email" autocomplete="username" placeholder="amrkh41462@icloud.com" /></div>
+    <div class="field"><label>Password</label><input id="li-pass" class="in-light" type="password" autocomplete="current-password" /></div>
+    <button id="li-btn" class="btn btn-ember" style="width:100%;margin-top:6px">Sign in</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" class="hide">
+  <header>
+    <div class="h-wrap">
+      <div class="brand">
+        <img class="brand-logo" src="https://app.behindtheinjury.com/brand-icon-192.png" alt="Behind The Injury"
+          onerror="this.classList.add('hide');document.getElementById('brand-fb').classList.remove('hide')" />
+        <div class="brand-fallback hide" id="brand-fb">BTI</div>
+        <div class="brand-name">Behind The <span>Injury</span></div>
+      </div>
+
+      <div class="top-switch" id="top-nav">
+        <button class="on" data-v="overview">Dashboard</button>
+        <button data-v="broadcast">Updates &amp; Export</button>
+      </div>
+
+      <div class="h-acts">
+        <button class="btn btn-ember btn-sm" id="add-athlete">+ New client</button>
+        <button class="btn btn-obs btn-icon" id="refresh" title="Refresh data" aria-label="Refresh">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+        </button>
+        <button class="btn btn-obs btn-icon" id="signout" title="Sign out" aria-label="Sign out">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </div>
   </header>
 
+  <div class="mig-banner hide" id="mig-banner">
+    <div class="mig-inner">
+      <span>Run <code>migration_dashboard_v2.sql</code> once in Supabase SQL Editor to enable cloud-synced VIP tiers, private notes, and Friday tracking.</span>
+      <button class="btn btn-ember btn-sm" onclick="document.getElementById('mig-banner').classList.add('hide')">Dismiss</button>
+    </div>
+  </div>
+
   <main>
-    <section id="v-roster">
-      <div class="attn" id="attn"></div>
-      <div class="vitals" id="vitals"></div>
-      <p class="eyebrow">All athletes</p>
-      <div id="cases"></div>
+    <!-- VIEW 1: UNIFIED VISUAL DASHBOARD -->
+    <section id="v-overview">
+      <!-- BENTO VISUALS -->
+      <div class="bento">
+        <div class="chalk-card">
+          <div class="card-tag">
+            <span>Weekly training volume</span>
+            <span class="delta-pill" id="vol-delta">—</span>
+          </div>
+          <div class="big-stat">
+            <span class="n" id="vol-now">0</span>
+            <span class="lbl" id="vol-sub">sessions logged this week</span>
+          </div>
+          <div class="chart-bars" id="vol-chart"></div>
+        </div>
+
+        <div class="ember-card">
+          <div class="card-tag">
+            <span>Friday VIP check-in</span>
+            <span id="fri-badge" style="background:rgba(17,19,21,.15);padding:2px 10px;border-radius:99px">0 VIPs</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:16px;margin:4px 0">
+            <div class="ring-box" style="width:82px;height:82px">
+              <svg viewBox="0 0 80 80" style="width:82px;height:82px">
+                <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(17,19,21,.18)" stroke-width="8"/>
+                <circle id="fri-ring" cx="40" cy="40" r="32" fill="none" stroke="#111315" stroke-width="8" stroke-linecap="round"
+                  stroke-dasharray="201" stroke-dashoffset="201"/>
+              </svg>
+              <div class="ring-txt"><strong id="fri-num" style="font-size:26px">0/0</strong><span style="color:rgba(17,19,21,.75)">VIPs</span></div>
+            </div>
+            <div>
+              <div style="font-family:var(--font-head);font-size:18px;font-weight:800;line-height:1.25">Weekly VIP follow-up</div>
+              <div id="fri-desc" style="font-size:13px;font-weight:600;color:rgba(17,19,21,.78);margin-top:4px">Scroll the VIP cards below to check each athlete's 4/4 sessions &amp; send Friday WhatsApp.</div>
+            </div>
+          </div>
+          <button class="btn btn-ink btn-sm" style="align-self:flex-start" onclick="document.getElementById('vip-sec').scrollIntoView({behavior:'smooth'})">Jump to VIP cards</button>
+        </div>
+
+        <div class="chalk-card">
+          <div class="card-tag">
+            <span>Athletes by phase</span>
+            <span id="ph-total">00 TOTAL</span>
+          </div>
+          <div class="donut-wrap">
+            <svg class="donut-svg" viewBox="0 0 120 120" id="phase-donut"></svg>
+            <div class="legend" id="phase-legend"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIP DECK -->
+      <div id="vip-sec">
+        <div class="sec-head">
+          <div>
+            <h2>VIP Athletes — Weekly 4/4 &amp; Clinical Tests</h2>
+            <p>Your VIP roster with weekly session rings, 4-week consistency, and live test progress.</p>
+          </div>
+          <div class="scroll-controls">
+            <button class="scroll-btn" id="scroll-l" aria-label="Scroll left">‹</button>
+            <button class="scroll-btn" id="scroll-r" aria-label="Scroll right">›</button>
+          </div>
+        </div>
+        <div class="vip-deck" id="vip-deck"></div>
+      </div>
+
+      <!-- ALL ATHLETES (Above Needs Attention) -->
+      <div class="sec-head" style="margin-bottom:12px">
+        <div>
+          <h2>All Athletes</h2>
+          <p>All client numbers at a glance — tap any card to message, toggle VIP, or manage access.</p>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <div class="pills-group" id="filter-pills">
+          <button class="fpill on" data-f="all">All</button>
+          <button class="fpill" data-f="vip">VIP</button>
+          <button class="fpill" data-f="regular">Regular</button>
+          <button class="fpill" data-f="followup">Needs follow-up</button>
+        </div>
+        <input class="search-in" id="search-in" type="text" placeholder="Search name, phone, sport..." />
+      </div>
+      <div class="ath-grid" id="ath-grid"></div>
+
+      <!-- NEEDS ACTION NOW (Below All Athletes) -->
+      <div class="sec-head">
+        <div>
+          <h2>Needs Action Now</h2>
+          <p id="attn-sub">Locked accounts, expiring access, quiet 7d+, or pain ≥ 5/10.</p>
+        </div>
+      </div>
+      <div class="attn-strip" id="attn-strip"></div>
     </section>
 
+    <!-- VIEW 2: UPDATES, AUTOMATION & EXPORT -->
+    <section id="v-broadcast" class="hide">
+      <div class="sec-head">
+        <div>
+          <h2>Updates, Automation &amp; Export</h2>
+          <p>Push app updates in one tap, message non-push athletes on WhatsApp, or export clean CSV numbers.</p>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px;margin-bottom:18px">
+        <!-- Push Broadcast Composer -->
+        <div class="chalk-card">
+          <div class="card-tag"><span>App update broadcast</span><span id="bc-push-badge" class="tag t-ok">Loading push…</span></div>
+          <h3 style="font-family:var(--font-head);font-size:19px;margin:0 0 12px">Notify athletes about a new update</h3>
+          <div class="field">
+            <label>Audience</label>
+            <select class="sel-light" id="bc-audience">
+              <option value="all">All Push-Enabled Athletes</option>
+              <option value="vip">VIP Athletes Only</option>
+              <option value="regular">Regular Athletes Only</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Notification title (Arabic)</label>
+            <input class="in-light ar" id="bc-title" value="تحديث جديد في Bulletproof Ankle" />
+          </div>
+          <div class="field">
+            <label>Message (Natural Amr voice)</label>
+            <textarea class="wa-box" id="bc-body" style="margin:0">عملنا تحديث جديد في البرنامج، ضفنا إشعارات تفكرك بمواعيد التمارين وظبطنا شوية حاجات في الشكل. افتح البرنامج من عندك ولو واجهتك أي حاجة ابعتلي.</textarea>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px">
+            <span id="bc-target-info" style="font-size:12.5px;font-weight:700;color:var(--ink-muted)">Checking subscribed devices…</span>
+            <button class="btn btn-ember" id="bc-send-btn">Send Push Broadcast</button>
+          </div>
+        </div>
+
+        <!-- Automation + CSV Export -->
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="chalk-card">
+            <div class="card-tag"><span>Auto Inactivity Push · bti-push</span><span class="tag t-ok" id="push-status-tag">ACTIVE</span></div>
+            <h3 style="font-family:var(--font-head);font-size:18px;margin:0 0 6px">7-Day Inactivity Reminder</h3>
+            <p style="font-size:13.5px;color:var(--ink-mid);margin:0 0 14px">Runs automatically on Cloudflare Cron at 6:00 PM Cairo. Nudges any subscribed athlete who hasn't logged a session in 7+ days (max once per week).</p>
+            <div class="tb-track" style="height:9px;margin-bottom:6px"><div class="tb-fill ok" id="push-cov-bar" style="width:0%"></div></div>
+            <div id="push-cov-txt" style="font-size:12.5px;font-weight:700;color:var(--ink-muted)">Loading push coverage…</div>
+          </div>
+
+          <div class="chalk-card">
+            <div class="card-tag"><span>Export from Supabase</span></div>
+            <h3 style="font-family:var(--font-head);font-size:18px;margin:0 0 6px">Download Patient Numbers (CSV)</h3>
+            <p style="font-size:13.5px;color:var(--ink-mid);margin:0 0 14px">Pull live roster metrics or VIP clinical test scores straight into Excel / Google Sheets.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-ink btn-sm" id="exp-all-csv">All Athletes CSV</button>
+              <button class="btn btn-chalk-out btn-sm" id="exp-vip-csv">VIP Clinical Tests CSV</button>
+            </div>
+          </div>
+
+          <div class="chalk-card">
+            <div class="card-tag"><span>Formspree VIP Intake Import</span><span class="tag t-vip">VIP DATA</span></div>
+            <h3 style="font-family:var(--font-head);font-size:18px;margin:0 0 6px">Import Formspree CSV</h3>
+            <p style="font-size:13.5px;color:var(--ink-mid);margin:0 0 12px">Export your submissions CSV from Formspree and upload it here. Matches VIPs by name or email and saves their full clinical background into Supabase.</p>
+            <input type="file" id="fs-csv-file" accept=".csv,text/csv" class="hide" />
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <button type="button" class="btn btn-ember btn-sm" id="fs-csv-btn">Upload Formspree CSV</button>
+              <span id="fs-csv-status" style="font-size:12.5px;font-weight:700;color:var(--ink-muted)"></span>
+            </div>
+            <div id="fs-preview" class="hide" style="margin-top:14px"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WhatsApp Fallback Update Queue -->
+      <div class="chalk-card">
+        <div class="card-tag"><span>WhatsApp update queue (Athletes without Push)</span><span id="wa-q-cnt">0</span></div>
+        <div id="bc-wa-queue"></div>
+      </div>
+    </section>
   </main>
 </div>
 
+<!-- CHALK SLIDE-OVER DRAWER (Edit Athlete + New Athlete) -->
 <div class="scrim" id="scrim"></div>
-<div class="sheet" id="sheet">
-  <div class="grab"></div>
-  <h2 id="sh-name">—</h2>
-  <div class="sub" id="sh-email">—</div>
-
-  <div style="display:flex;gap:7px;margin-bottom:18px" id="sh-contact">
-    <a class="iconbtn" id="sh-wa" style="flex:1;text-align:center;padding:11px" target="_blank" rel="noopener">WhatsApp</a>
-    <a class="iconbtn" id="sh-mail" style="flex:1;text-align:center;padding:11px">Email</a>
+<aside class="drawer" id="drawer">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px">
+    <div style="min-width:0">
+      <h2 id="sh-name" style="font-family:var(--font-head);font-size:21px;font-weight:800;margin:0;color:var(--ink)">—</h2>
+      <div id="sh-email" style="font-size:13px;font-weight:600;color:var(--ink-muted);margin-top:2px;word-break:break-all">—</div>
+    </div>
+    <button class="btn btn-chalk-out btn-sm" id="sh-close">Close</button>
   </div>
 
-  <div class="clin" id="sh-clin">
-    <div id="sh-clin-rows"></div>
-    <div class="hide" id="w-phase-advance">
-      <small id="phase-advance-help">Use after you’ve verified the athlete meets the current phase’s exit criteria.</small>
-      <button type="button" class="qbtn" id="phase-advance" aria-describedby="phase-advance-help">Advance to next phase</button>
+  <!-- Edit-mode top quick controls -->
+  <div id="w-top-acts" style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px">
+    <button type="button" class="btn btn-ember btn-sm" id="btn-toggle-vip">Move to VIP</button>
+    <button type="button" class="btn btn-ink btn-sm hide" id="phase-advance">Advance Phase</button>
+    <a class="btn btn-chalk-out btn-sm" id="sh-mail">Email</a>
+  </div>
+
+  <!-- Edit-mode 3-tab switcher (keeps drawer short & clean) -->
+  <div class="drawer-tabs" id="drawer-tabs">
+    <button type="button" class="on" data-dt="overview">Follow-Up</button>
+    <button type="button" data-dt="clinical">Tests &amp; Intake</button>
+    <button type="button" data-dt="manage">Manage</button>
+  </div>
+
+  <!-- DRAWER TAB 1: FOLLOW-UP -->
+  <div id="dt-overview">
+    <div class="d-sec" id="w-week-sec" style="border-top:none;padding-top:4px">
+      <div class="card-tag"><span>Weekly sessions (target: 4 / week)</span><span id="sh-wscore">0 / 4</span></div>
+      <div class="w4-visual" id="sh-week-box"></div>
+    </div>
+
+    <div class="d-sec" id="w-wa-sec">
+      <div class="card-tag"><span>Smart WhatsApp (Editable · Logs follow-up)</span></div>
+      <div class="seg-light" id="wa-seg">
+        <button type="button" class="on" data-t="friday">Friday VIP</button>
+        <button type="button" data-t="inactive">Inactive</button>
+        <button type="button" data-t="update">App Update</button>
+      </div>
+      <textarea class="wa-box" id="sh-wa-text"></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn btn-ember btn-sm" id="sh-wa-send" style="flex:1">Send on WhatsApp</button>
+        <button type="button" class="btn btn-chalk-out btn-sm" id="sh-wa-copy">Copy</button>
+      </div>
+    </div>
+
+    <div class="d-sec" id="w-note-sec">
+      <div class="card-tag"><span>Private clinical note (Admin only)</span></div>
+      <textarea class="wa-box" id="f-note" style="min-height:76px;margin:4px 0 8px" placeholder="ملاحظاتك الخاصة بالحالة..."></textarea>
+      <button type="button" class="btn btn-ink btn-sm" id="btn-save-note">Save note</button>
     </div>
   </div>
 
-  <div class="field hide" id="w-email"><label>Email (required)</label>
-    <input id="f-email" type="email" inputmode="email" placeholder="athlete@example.com" autocomplete="off"></div>
-  <div class="field"><label>Full name</label><input id="f-name" type="text"></div>
-  <div class="field"><label>WhatsApp number</label><input id="f-phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></div>
-  <div class="two" id="w-clinical">
-    <div class="field"><label>Sport</label><input id="f-sport" type="text" placeholder="football"></div>
-    <div class="field"><label>Injury side</label>
-      <select id="f-side">
-        <option value="">—</option><option value="left">Left</option>
-        <option value="right">Right</option><option value="both">Both</option>
+  <!-- DRAWER TAB 2: TESTS & INTAKE -->
+  <div id="dt-clinical" class="hide">
+    <div class="d-sec" id="w-tests-sec" style="border-top:none;padding-top:4px">
+      <div class="card-tag"><span>Latest clinical tests</span><span id="sh-test-date">—</span></div>
+      <div class="test-bars" id="sh-tests"></div>
+    </div>
+
+    <div class="d-sec" id="w-intake-sec">
+      <div class="card-tag">
+        <span>VIP Intake Background (Formspree)</span>
+        <button type="button" class="btn btn-chalk-out btn-sm" id="btn-edit-intake" style="min-height:28px;padding:0 10px;font-size:11.5px">Add / Edit</button>
+      </div>
+      <div id="sh-intake-view"></div>
+      <div id="sh-intake-edit" class="hide" style="margin-top:10px">
+        <div style="font-size:12.5px;color:var(--ink-muted);margin-bottom:6px">
+          Paste directly from Formspree email/dashboard (one <strong>Question: Answer</strong> per line):
+        </div>
+        <textarea class="wa-box" id="f-intake-paste" style="min-height:84px;margin:0 0 8px" placeholder="السن: 24&#10;تشخيص الإصابة: التواء في الكاحل&#10;من إمتى بدأت المشكلة: من أسبوعين إلى 6 أسابيع&#10;الأعراض: ألم، تورم&#10;الهدف: أرجع ألعب رياضتي"></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-ember btn-sm" id="btn-save-intake">Save Intake to Supabase</button>
+          <button type="button" class="btn btn-chalk-out btn-sm" id="btn-cancel-intake">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-sec" id="w-clin-sec">
+      <div class="card-tag"><span>Program status</span></div>
+      <div class="info-box" id="sh-clin-rows"></div>
+    </div>
+  </div>
+
+  <!-- DRAWER TAB 3: MANAGE (also shown in New mode) -->
+  <div id="dt-manage" class="hide">
+
+  <!-- Profile & Access Fields (shared by Edit & New) -->
+  <div class="d-sec" id="w-form-sec">
+    <div class="card-tag"><span id="form-sec-title">Profile &amp; Access</span></div>
+    <div class="field hide" id="w-email">
+      <label>Email (required)</label>
+      <input id="f-email" class="in-light" type="email" inputmode="email" placeholder="athlete@example.com" autocomplete="off" />
+    </div>
+    <div class="field"><label>Full name</label><input id="f-name" class="in-light" type="text" /></div>
+    <div class="field"><label>WhatsApp number</label><input id="f-phone" class="in-light" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" /></div>
+    <div class="field hide" id="w-new-tier">
+      <label>Client tier</label>
+      <select id="f-new-tier" class="sel-light">
+        <option value="regular">Regular</option>
+        <option value="vip">VIP (Weekly Friday follow-up)</option>
       </select>
     </div>
-  </div>
-  <div class="two" id="w-dates">
-    <div class="field" id="w-injury"><label>Injury date</label><input id="f-injury" type="date"></div>
-    <div class="field"><label>Access expires</label><input id="f-exp" type="date"></div>
-  </div>
-  <div class="quick">
-    <button class="qbtn" data-add="30">+30d</button>
-    <button class="qbtn" data-add="90">+90d</button>
-    <button class="qbtn" data-add="180">+180d</button>
-    <button class="qbtn" data-add="365">+1y</button>
-    <button class="qbtn" id="q-clear">Clear</button>
+    <div class="two-col" id="w-clinical">
+      <div class="field"><label>Sport</label><input id="f-sport" class="in-light" type="text" placeholder="Football" /></div>
+      <div class="field"><label>Injury side</label>
+        <select id="f-side" class="sel-light">
+          <option value="">—</option><option value="left">Left</option>
+          <option value="right">Right</option><option value="both">Both</option>
+        </select>
+      </div>
+    </div>
+    <div class="two-col" id="w-dates">
+      <div class="field" id="w-injury"><label>Injury date</label><input id="f-injury" class="in-light" type="date" /></div>
+      <div class="field"><label>Access expires</label><input id="f-exp" class="in-light" type="date" /></div>
+    </div>
+    <div class="quick-row">
+      <button type="button" class="btn btn-chalk-out btn-sm" data-add="30">+30d</button>
+      <button type="button" class="btn btn-chalk-out btn-sm" data-add="90">+90d</button>
+      <button type="button" class="btn btn-chalk-out btn-sm" data-add="180">+180d</button>
+      <button type="button" class="btn btn-chalk-out btn-sm" data-add="365">+1y</button>
+      <button type="button" class="btn btn-chalk-out btn-sm" id="q-clear">Clear</button>
+    </div>
   </div>
 
-  <!-- new mode only: the access_grants ledger row -->
-  <div class="hide" id="w-payment">
-    <p class="eyebrow" style="margin:22px 0 10px">Payment (optional — recorded in access_grants)</p>
-    <div class="two">
+  <!-- New-mode Payment -->
+  <div class="d-sec hide" id="w-payment">
+    <div class="card-tag"><span>Payment (optional · recorded in access_grants)</span></div>
+    <div class="two-col">
       <div class="field"><label>Method</label>
-        <select id="f-pay-method">
+        <select id="f-pay-method" class="sel-light">
           <option value="">—</option>
           <option value="vodafone_cash">Vodafone Cash</option>
           <option value="instapay">InstaPay</option>
@@ -266,152 +833,360 @@ input::placeholder{color:var(--dim)}
           <option value="other">Other</option>
         </select>
       </div>
-      <div class="field"><label>Amount (EGP)</label><input id="f-pay-amount" type="number" inputmode="decimal" min="0" step="1" placeholder="0"></div>
+      <div class="field"><label>Amount (EGP)</label><input id="f-pay-amount" class="in-light" type="number" inputmode="decimal" min="0" step="1" placeholder="0" /></div>
     </div>
-    <div class="field"><label>Reference</label><input id="f-pay-ref" type="text" placeholder="transaction id / note"></div>
+    <div class="field"><label>Reference / Note</label><input id="f-pay-ref" class="in-light" type="text" placeholder="Transaction ID or note" /></div>
   </div>
 
-  <!-- new mode only: shown after a successful create -->
-  <div class="hide" id="w-result">
-    <div class="clin" style="border-color:#1E4E39;background:#0E241A">
-      <div class="row"><span>Email</span><span class="mono" id="r-email">—</span></div>
-      <div class="row"><span>Temporary password</span><span class="mono" id="r-pass">—</span></div>
-      <div class="row"><span>Access until</span><span class="mono" id="r-exp">—</span></div>
-      <div class="row"><span>Payment recorded</span><span class="mono" id="r-grant">—</span></div>
+  <!-- New-mode Result (Temporary Password) -->
+  <div class="d-sec hide" id="w-result">
+    <div class="info-box" style="border-color:rgba(22,138,87,.4);background:var(--good-soft)">
+      <div class="info-row"><span>Email</span><span id="r-email">—</span></div>
+      <div class="info-row"><span>Temporary password</span><span id="r-pass" style="user-select:all;color:var(--good)">—</span></div>
+      <div class="info-row"><span>Access until</span><span id="r-exp">—</span></div>
+      <div class="info-row"><span>Payment recorded</span><span id="r-grant">—</span></div>
     </div>
-    <p style="font-size:12.5px;color:var(--ash);margin:0 0 12px">
-      This password is shown once. Copy it before closing.
-    </p>
+    <p style="font-size:12.5px;color:var(--ink-muted);margin:8px 0 10px">Shown once. Copy or send on WhatsApp before closing.</p>
     <div style="display:flex;gap:7px;flex-wrap:wrap">
-      <button class="iconbtn" id="r-copy-pass" style="flex:1;padding:11px">Copy password</button>
-      <button class="iconbtn" id="r-copy-all" style="flex:1;padding:11px">Copy login details</button>
-      <a class="iconbtn" id="r-wa" style="flex:1;text-align:center;padding:11px" target="_blank" rel="noopener">Send on WhatsApp</a>
+      <button type="button" class="btn btn-chalk-out btn-sm" id="r-copy-pass" style="flex:1">Copy password</button>
+      <button type="button" class="btn btn-chalk-out btn-sm" id="r-copy-all" style="flex:1">Copy message</button>
+      <a class="btn btn-ember btn-sm" id="r-wa" style="flex:1" target="_blank" rel="noopener">WhatsApp</a>
     </div>
   </div>
 
-  <!-- edit mode only: irreversible delete behind a typed confirmation -->
-  <div class="hide" id="w-danger">
-    <p class="eyebrow" style="margin:26px 0 10px;color:var(--bad)">Danger zone</p>
-    <div class="clin" style="border-color:#4E2320">
-      <div style="font-size:13.5px;color:var(--ash);margin-bottom:10px">
-        Deleting this athlete destroys, permanently:
+  <!-- Edit-mode Password Reset -->
+  <div class="d-sec hide" id="w-reset-pw">
+    <div class="card-tag"><span>Password reset</span></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <input id="pw-custom" class="in-light" type="text" autocomplete="off" placeholder="Auto-generate (or type 8+ chars)" style="flex:1;min-width:170px" />
+      <button type="button" class="btn btn-ink btn-sm" id="pw-reset-btn">Reset password</button>
+    </div>
+    <div class="hide" id="pw-result" style="margin-top:12px">
+      <div class="info-box" style="border-color:rgba(22,138,87,.4);background:var(--good-soft)">
+        <div class="info-row"><span>Email</span><span id="pw-r-email">—</span></div>
+        <div class="info-row"><span>New password</span><span id="pw-r-pass" style="user-select:all;color:var(--good)">—</span></div>
       </div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px">
+        <button type="button" class="btn btn-chalk-out btn-sm" id="pw-copy" style="flex:1">Copy password</button>
+        <button type="button" class="btn btn-chalk-out btn-sm" id="pw-copy-msg" style="flex:1">Copy message</button>
+        <a class="btn btn-ember btn-sm" id="pw-wa" style="flex:1" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit-mode Danger Zone -->
+  <div class="d-sec hide" id="w-danger">
+    <div class="card-tag"><span style="color:var(--bad)">Danger zone</span></div>
+    <div class="info-box" style="border-color:rgba(201,42,42,.35)">
+      <div style="font-size:13px;color:var(--ink-mid);margin-bottom:8px">Permanently deletes this athlete's account and clinical history:</div>
       <div id="d-what"></div>
-      <div style="font-size:13px;color:var(--ash);margin-top:12px">
-        Their <span class="mono">access_grants</span> and <span class="mono">access_codes</span> history survives, with the athlete link cleared.
+      <div class="field" style="margin:12px 0 0">
+        <label>Type athlete's email to confirm</label>
+        <input id="d-confirm" class="in-light" type="text" autocomplete="off" />
       </div>
-      <div class="field" style="margin:14px 0 0">
-        <label>Type the athlete's email to confirm</label>
-        <input id="d-confirm" type="text" autocomplete="off" placeholder="">
-      </div>
-      <button class="btn" id="d-delete" style="width:100%;margin-top:12px;background:var(--bad);color:#1A0605" disabled>Delete permanently</button>
+      <button type="button" class="btn btn-danger btn-sm" id="d-delete" style="width:100%;margin-top:10px" disabled>Delete permanently</button>
     </div>
   </div>
 
-  <div class="actions">
-    <button class="btn sec" id="sh-cancel">Cancel</button>
-    <button class="btn primary" id="sh-save">Save changes</button>
+  <div style="display:flex;gap:9px;margin-top:18px" id="sh-footer-acts">
+    <button type="button" class="btn btn-chalk-out" id="sh-cancel" style="flex:1">Cancel</button>
+    <button type="button" class="btn btn-ember" id="sh-save" style="flex:1">Save changes</button>
   </div>
-</div>
+  </div>
+</aside>
 
 <div id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-if(typeof supabase === 'undefined'){
+if (typeof supabase === 'undefined') {
   document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\/script>');
 }
 </script>
 <script>
 const SB_URL = 'https://izfdbqurbrvmcxnijmbz.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml6ZmRicXVyYnJ2bWN4bmlqbWJ6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQzODY5NDcsImV4cCI6MjA5OTk2Mjk0N30.ymVblb5jsSq0EbChvPNO2j7QLkNGnF1gAtJjTVsI7lE';
+const PUSH_API = 'https://push.behindtheinjury.com';
 const sb = supabase.createClient(SB_URL, SB_KEY);
 const $ = id => document.getElementById(id);
 const DAY = 86400000;
+const SLOT_LABELS = ['A', 'B', 'A', 'B'];
 
-let roster = [], logs = [], grantedEmails = new Set(), editing = null, mode = 'edit';
+let roster = [], logs = [], assessmentsByUser = new Map(), grantedEmails = new Set();
+let pushUserIds = new Set(), pushStatsReady = false, hasV2Schema = false;
+let editing = null, mode = 'edit', filter = 'all', query = '', waType = 'friday';
+const sentUpdateIds = new Set();
+const pendingPhaseAdvances = new Set();
 
-/* ── Arabic copy ──────────────────────────────────────────────────────────
-   Amr writes these. Leave the placeholder text exactly as it is — it must
-   follow the amr-voice rules and must not be machine-written.
-   {{email}}, {{password}} and {{expires}} are substituted at send time.   */
-const WA_NEW_ATHLETE_AR =
-  '[[ARABIC PLACEHOLDER — welcome message for a new athlete. ' +
-  'Include: email {{email}}, temporary password {{password}}, ' +
-  'access valid until {{expires}}, and tell them to change the password.]]';
-
+/* ── Helpers ── */
 const esc = s => (s ?? '').toString().replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
-const iso = d => d ? new Date(d).toISOString().slice(0,10) : '';
-const fmt = d => d ? new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'}) : '—';
-const waNum = p => { const d = String(p||'').replace(/\D/g,'').replace(/^0/,'20'); return d.length>=11 ? d : ''; };
+const pad = n => String(n).padStart(2, '0');
+const iso = d => d ? new Date(d).toISOString().slice(0, 10) : '';
+const fmt = d => d ? new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: '2-digit' }) : '—';
+const waNum = p => { const d = String(p || '').replace(/\D/g, '').replace(/^0/, '20'); return d.length >= 11 ? d : ''; };
+const endOfDay = d => { const x = new Date(d); x.setHours(23, 59, 59, 0); return x.toISOString(); };
+const firstName = a => (a?.full_name || a?.email?.split('@')[0] || 'يا بطل').trim().split(/\s+/)[0];
 
-function toast(m, err){
-  const t = $('toast'); t.textContent = m; t.className = 'show' + (err?' err':'');
-  clearTimeout(t._t); t._t = setTimeout(()=>t.className='', 2800);
+function toast(m, err) {
+  const t = $('toast');
+  t.textContent = m;
+  t.className = 'show' + (err ? ' err' : '');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.className = '', 2800);
 }
 
-/* ── auth ── */
-async function boot(){
+const copyText = async (text, okMsg) => {
+  try { await navigator.clipboard.writeText(text); toast(okMsg); }
+  catch { toast('Copy failed — select manually', true); }
+};
+
+/* ── Natural Amr-Voice Arabic Templates ── */
+function buildWelcomeMsg(name, email, password, expires) {
+  return `أهلاً بيك يا ${name} في برنامج Bulletproof Ankle.\n` +
+    `ده حسابك عشان تبدأ:\n` +
+    `الإيميل: ${email}\n` +
+    `الباسورد المؤقت: ${password}\n` +
+    (expires ? `الاشتراك شغال لحد: ${expires}\n` : '') +
+    `لينك البرنامج: https://app.behindtheinjury.com/\n` +
+    `افتح الحساب وغير الباسورد، ولو محتاج أي حاجة في أول أسبوع ابعتلي هنا.`;
+}
+
+function buildResetPwMsg(email, password) {
+  return `أهلاً بيك، ده الباسورد الجديد لحسابك في برنامج Bulletproof Ankle:\n` +
+    `الإيميل: ${email}\n` +
+    `الباسورد: ${password}\n` +
+    `البرنامج: https://app.behindtheinjury.com/`;
+}
+
+function buildSmartWa(a, type) {
+  const name = firstName(a);
+  const wk = getWeeklyStats(a).thisWeek;
+  const ph = (a.current_phase ?? 0) + 1;
+  if (type === 'friday') {
+    if (wk >= 4) {
+      return `ازيك يا ${name}، جمعة مباركة عليك.\nعاش إنك قفلت الـ 4 جلسات الأسبوع ده في المرحلة ${ph}. طمني أخبار الكاحل إيه مع التمارين، في أي ألم أو تورم بعد الجلسات ولا الدنيا تمام؟`;
+    }
+    return `ازيك يا ${name}، جمعة مباركة عليك.\nشايف إنك عملت ${wk} من 4 جلسات الأسبوع ده في المرحلة ${ph}. طمني إيه الأخبار، في ألم معين موقفك ولا بس ضغط وقت؟`;
+  }
+  if (type === 'inactive') {
+    const q = a.days_inactive || 7;
+    return `ازيك يا ${name}، بقالك ${q} أيام مسجلتش تمرين على البرنامج.\nطمني عليك، الكاحل تمام ولا في حاجة مضايقاك؟ لو الدنيا تمام ارجع حتى بجلسة خفيفة النهاردة عشان ما نفقدش الشغل اللي عملناه.`;
+  }
+  const customBody = ($('bc-body')?.value || '').trim();
+  if (customBody) return `ازيك يا ${name}، ${customBody}`;
+  return `ازيك يا ${name}، عملنا تحديث جديد في برنامج Bulletproof Ankle، ضفنا إشعارات تفكرك بمواعيد التمارين وظبطنا شوية حاجات في الشكل.\nافتح البرنامج من عندك ولو واجهتك أي حاجة ابعتلي.`;
+}
+
+/* ── Week & Friday Window Math (Cairo friendly) ── */
+function startOfCurrentWeekMs() {
+  const now = new Date();
+  const day = now.getDay(); // 0=Sun..6=Sat; program week starts Sat or Sun -> use Sat(6) or rolling 7d aligned to Sat
+  const diffToSat = (day + 1) % 7;
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - diffToSat, 0, 0, 0, 0);
+  return start.getTime();
+}
+
+function currentFridayWindowISO() {
+  // Most recent Friday 00:00 local (so Friday check-ins stay marked "Done" from Friday through Thursday)
+  const now = new Date();
+  const diffToFri = (now.getDay() + 2) % 7;
+  const fri = new Date(now.getFullYear(), now.getMonth(), now.getDate() - diffToFri, 0, 0, 0, 0);
+  return fri.toISOString();
+}
+
+function isFridayDone(a) {
+  if (!a.last_friday_checkin_at) return false;
+  return new Date(a.last_friday_checkin_at).getTime() >= new Date(currentFridayWindowISO()).getTime();
+}
+
+function getWeeklyStats(a) {
+  const mine = logs.filter(l => l.user_id === a.id);
+  const w0Start = startOfCurrentWeekMs();
+  const w4 = [3, 2, 1, 0].map(weeksAgo => {
+    const s = w0Start - weeksAgo * 7 * DAY;
+    const e = s + 7 * DAY;
+    return mine.filter(l => {
+      const t = new Date(l.session_date + 'T12:00:00').getTime();
+      return t >= s && t < e;
+    }).length;
+  });
+  const thisWeek = Math.min(4, w4[3]);
+  // Check week_checks from program_progress if available for A/B slot accuracy
+  let slots = [0, 0, 0, 0];
+  const wc = a.week_checks?.sessions;
+  if (Array.isArray(wc) && wc.length) {
+    let aUsed = 0, bUsed = 0;
+    wc.forEach(s => {
+      if (s.type === 'A' && aUsed < 2) { slots[aUsed === 0 ? 0 : 2] = 1; aUsed++; }
+      else if (s.type === 'B' && bUsed < 2) { slots[bUsed === 0 ? 1 : 3] = 1; bUsed++; }
+    });
+  } else {
+    for (let i = 0; i < thisWeek; i++) slots[i] = 1;
+  }
+  const doneCount = Math.max(thisWeek, slots.filter(Boolean).length);
+  return { thisWeek: Math.min(4, doneCount), slots, w4: [w4[0], w4[1], w4[2], Math.min(4, doneCount)] };
+}
+
+/* ── Clinical Assessment Math (exact match to app.jsx DERIVED_METRICS) ── */
+function parseAssessment(raw) {
+  if (!raw || typeof raw !== 'object') return {};
+  const r = { ...raw };
+  if (r.kneeToWall !== undefined && r.wbltInjured === undefined) r.wbltInjured = r.kneeToWall;
+  const out = {};
+  if (Number.isFinite(r.wbltInjured) && Number.isFinite(r.wbltUninjured)) {
+    out.wbltAsym = Math.round(Math.abs(r.wbltUninjured - r.wbltInjured) * 10) / 10;
+    out.wbltInj = r.wbltInjured;
+  } else if (Number.isFinite(r.wbltInjured)) {
+    out.wbltInj = r.wbltInjured;
+  }
+  if (Number.isFinite(r.calfRaise)) out.calfRaise = r.calfRaise;
+  if (Number.isFinite(r.balanceOpen)) out.balanceOpen = r.balanceOpen;
+  if (Number.isFinite(r.balance)) out.balanceClosed = r.balance;
+  if (Number.isFinite(r.yBalance)) out.yBalance = r.yBalance;
+  if (r.sideHopReps && Number.isFinite(r.sideHopReps.injured) && r.sideHopReps.uninjured > 0) {
+    out.sideHop = Math.round((r.sideHopReps.injured / r.sideHopReps.uninjured) * 100);
+  } else if (Number.isFinite(r.sideHop)) {
+    out.sideHop = r.sideHop;
+  }
+  if (Number.isFinite(r.singleHop)) out.singleHop = r.singleHop;
+  if (Array.isArray(r.confidenceItems) && r.confidenceItems.length) {
+    const sum = r.confidenceItems.reduce((s, v) => s + (Number(v) || 0), 0);
+    out.confidence = Math.round((sum / 10) * 10) / 10;
+  } else if (Number.isFinite(r.confidence)) {
+    out.confidence = r.confidence;
+  }
+  return out;
+}
+
+function getAthleteTestBars(a) {
+  const rows = assessmentsByUser.get(a.id) || [];
+  if (!rows.length) return { date: null, bars: [] };
+  const latest = parseAssessment(rows[0].results);
+  const ph = a.current_phase ?? 0;
+  const bars = [];
+
+  if (latest.wbltAsym !== undefined) {
+    const target = ph >= 3 ? 1.5 : ph >= 1 ? 2.0 : 3.0;
+    const pass = latest.wbltAsym <= target;
+    const pct = Math.max(15, Math.min(100, Math.round((1 - Math.min(latest.wbltAsym, 6) / 6) * 100)));
+    bars.push({ k: 'WBLT Asym', v: `${latest.wbltAsym} cm (≤${target})`, pct, cls: pass ? 'ok' : 'ember' });
+  } else if (latest.wbltInj !== undefined) {
+    bars.push({ k: 'WBLT Injured', v: `${latest.wbltInj} cm`, pct: Math.min(100, Math.round((latest.wbltInj / 12) * 100)), cls: latest.wbltInj >= 9 ? 'ok' : 'ember' });
+  }
+  if (latest.calfRaise !== undefined) {
+    const target = ph >= 3 ? 25 : ph === 2 ? 20 : ph === 1 ? 15 : 10;
+    bars.push({ k: 'Calf Raise', v: `${latest.calfRaise} reps (≥${target})`, pct: Math.min(100, Math.round((latest.calfRaise / target) * 100)), cls: latest.calfRaise >= target ? 'ok' : 'ember' });
+  }
+  if (latest.balanceClosed !== undefined) {
+    const target = ph >= 3 ? 30 : 20;
+    bars.push({ k: 'Eyes-Closed Bal', v: `${latest.balanceClosed}s (≥${target}s)`, pct: Math.min(100, Math.round((latest.balanceClosed / target) * 100)), cls: latest.balanceClosed >= target ? 'ok' : 'ember' });
+  } else if (latest.balanceOpen !== undefined) {
+    bars.push({ k: 'Eyes-Open Bal', v: `${latest.balanceOpen}s (≥30s)`, pct: Math.min(100, Math.round((latest.balanceOpen / 30) * 100)), cls: latest.balanceOpen >= 30 ? 'ok' : 'ember' });
+  }
+  if (latest.yBalance !== undefined) {
+    const target = ph >= 3 ? 95 : ph === 2 ? 85 : 80;
+    bars.push({ k: 'Y-Balance LSI', v: `${latest.yBalance}% (≥${target}%)`, pct: Math.min(100, latest.yBalance), cls: latest.yBalance >= target ? 'ok' : 'ember' });
+  }
+  if (latest.sideHop !== undefined) {
+    const target = ph >= 3 ? 95 : 85;
+    bars.push({ k: 'Side Hop LSI', v: `${latest.sideHop}% (≥${target}%)`, pct: Math.min(100, latest.sideHop), cls: latest.sideHop >= target ? 'ok' : 'ember' });
+  }
+  if (latest.singleHop !== undefined) {
+    const target = ph >= 3 ? 95 : 85;
+    bars.push({ k: 'Single Hop LSI', v: `${latest.singleHop}% (≥${target}%)`, pct: Math.min(100, latest.singleHop), cls: latest.singleHop >= target ? 'ok' : 'ember' });
+  }
+  if (latest.confidence !== undefined) {
+    bars.push({ k: 'Confidence', v: `${latest.confidence} / 10`, pct: Math.min(100, Math.round(latest.confidence * 10)), cls: latest.confidence >= 8 ? 'ok' : 'ember' });
+  }
+  return { date: rows[0].assessed_at, bars };
+}
+
+/* ── Auth ── */
+async function boot() {
   const { data } = await sb.auth.getSession();
-  if(!data.session){ $('app').classList.add('hide'); $('login').classList.remove('hide'); return; }
+  if (!data.session) { $('app').classList.add('hide'); $('login').classList.remove('hide'); return; }
   $('login').classList.add('hide'); $('app').classList.remove('hide');
-  $('cases').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+  $('ath-grid').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
   load();
 }
 $('li-btn').onclick = async () => {
   const b = $('li-btn'); b.disabled = true; b.textContent = 'Signing in…';
   const { error } = await sb.auth.signInWithPassword({ email: $('li-email').value.trim(), password: $('li-pass').value });
   b.disabled = false; b.textContent = 'Sign in';
-  if(error) return toast(error.message, true);
+  if (error) return toast(error.message, true);
   $('li-pass').value = ''; boot();
 };
-$('li-pass').addEventListener('keydown', e => { if(e.key==='Enter') $('li-btn').click(); });
+$('li-pass').addEventListener('keydown', e => { if (e.key === 'Enter') $('li-btn').click(); });
 $('signout').onclick = async () => { await sb.auth.signOut(); location.reload(); };
 $('refresh').onclick = () => { load(); toast('Refreshed'); };
 
-/* ── data ── */
-const SPARK_WEEKS = 8;
-
+/* ── Data Loading ── */
 async function loadRecentSessions() {
-  const now = Date.now();
-  const since = iso(now - SPARK_WEEKS * 7 * DAY);
-  const through = iso(now);
-  const pageSize = 250;
+  const since = iso(Date.now() - 8 * 7 * DAY);
+  const through = iso(Date.now());
   const sessions = [];
-  for (let offset = 0; ; offset += pageSize) {
-    const {data, error} = await sb.from('session_logs').select('user_id,session_date')
+  for (let offset = 0; ; offset += 250) {
+    const { data, error } = await sb.from('session_logs').select('user_id,session_date,phase,pain')
       .gte('session_date', since).lte('session_date', through)
-      .order('session_date').order('id').range(offset, offset + pageSize - 1);
-    if (error) return {error};
+      .order('session_date').order('id').range(offset, offset + 249);
+    if (error) return { error };
     sessions.push(...data);
-    if (data.length < pageSize) return {data:sessions};
+    if (data.length < 250) return { data: sessions };
   }
 }
 
-async function load(){
-  const [r, l, g] = await Promise.all([
+async function loadPushStats() {
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return;
+    const res = await fetch(PUSH_API + '/api/admin/stats', {
+      headers: { 'Authorization': 'Bearer ' + session.access_token }
+    });
+    if (!res.ok) return;
+    const j = await res.json();
+    if (j.ok && Array.isArray(j.user_ids)) {
+      pushUserIds = new Set(j.user_ids.map(String));
+      pushStatsReady = true;
+    }
+  } catch {}
+}
+
+async function load() {
+  const [r, l, g, ar] = await Promise.all([
     sb.from('admin_roster').select('*'),
     loadRecentSessions(),
-    sb.from('access_grants').select('user_email')
+    sb.from('access_grants').select('user_email'),
+    sb.from('assessment_results').select('user_id,assessed_at,results').order('assessed_at', { ascending: false }).limit(500)
   ]);
-  if(r.error) return toast(r.error.message, true);
-  if(!r.data.length){
-    return toast('Signed in, but this account is not an admin.', true);
-  }
-  roster = r.data;
+  if (r.error) return toast(r.error.message, true);
+  if (!r.data.length) return toast('Signed in, but this account is not an admin.', true);
+
+  roster = r.data.map(row => ({
+    ...row,
+    tier: row.tier || 'regular'
+  }));
+  hasV2Schema = Object.prototype.hasOwnProperty.call(r.data[0], 'tier');
+  $('mig-banner').classList.toggle('hide', hasV2Schema);
+
   if (!l.error) logs = l.data;
-  else toast('Recent session activity could not be refreshed.', true);
-  // access_grants keys on the email text, not on a user id — so the ledger
-  // survives an athlete being deleted and re-created at the same address.
   grantedEmails = new Set((g.data || []).map(x => String(x.user_email || '').trim().toLowerCase()));
+
+  assessmentsByUser = new Map();
+  if (!ar.error && Array.isArray(ar.data)) {
+    for (const row of ar.data) {
+      if (!assessmentsByUser.has(row.user_id)) assessmentsByUser.set(row.user_id, []);
+      const arr = assessmentsByUser.get(row.user_id);
+      if (arr.length < 2) arr.push(row);
+    }
+  }
+
+  await loadPushStats();
   render();
 }
 
-/* Calls the admin-users Edge Function with the signed-in admin's JWT. The
-   function re-checks `role = 'admin'` server-side; nothing here is trusted. */
-async function edgeFn(action, payload){
+async function edgeFn(action, payload) {
   const { data: { session } } = await sb.auth.getSession();
-  if(!session) return { error: { message: 'Session expired — sign in again.' } };
+  if (!session) return { error: { message: 'Session expired — sign in again.' } };
   let res, body = {};
   try {
     res = await fetch(SB_URL + '/functions/v1/admin-users', {
@@ -423,431 +1198,981 @@ async function edgeFn(action, payload){
       },
       body: JSON.stringify({ action, ...payload })
     });
-  } catch(e){ return { error: { message: 'Network error — ' + e.message } }; }
+  } catch (e) { return { error: { message: 'Network error — ' + e.message } }; }
   try { body = await res.json(); } catch {}
-  if(!res.ok) return { error: { code: body.error, message: body.detail || body.error || body.message || ('HTTP ' + res.status) } };
+  if (!res.ok) return { error: { code: body.error, message: body.detail || body.error || body.message || ('HTTP ' + res.status) } };
   return { data: body };
 }
 
-const copy = async (text, okMsg) => {
-  try { await navigator.clipboard.writeText(text); toast(okMsg); }
-  catch { toast('Copy failed — select it manually', true); }
-};
+const setExpiry = (id, isoOrNull) => sb.rpc('admin_set_access_expiry', { p_user_id: id, p_expires_at: isoOrNull });
 
-/* ── flags ── */
-/* The app gates access at index.html:1461 with:
-     expiry = access_expires_at ? new Date(access_expires_at) : null
-     if (expiry && expiry > new Date())  -> active
-     else accessState = expiry ? 'expired' : 'locked'
-   Two consequences this dashboard has to match exactly:
-     - NULL is NOT "no expiry, access forever". NULL is the `locked` screen:
-       the athlete signed up and cannot get in. Top severity.
-     - the comparison is strictly `>`, and admin_roster computes
-       days_left = ceil((expires_at - now()) / 86400). So days_left === 0
-       means access ran out within the last 24h — already expired.
-       The expired test is `<= 0`, not `< 0`.                                */
-function noAccess(a){ return a.access_expires_at === null; }
+/* ── Flags & Status ── */
+const noAccess = a => a.access_expires_at === null;
 
-function flags(a){
+function getFlags(a) {
   const f = [];
-  if(noAccess(a)){
-    f.push([`Never granted access — waiting on the locked screen since ${fmt(a.created_at)}`,'crit']);
-  } else if(a.days_left <= 0){
-    f.push([a.days_left === 0
-      ? 'Access expired in the last 24h'
-      : `Access expired ${Math.abs(a.days_left)}d ago`,'bad']);
-  } else if(a.days_left <= 14){
-    f.push([`Access ends in ${a.days_left}d`,'warn']);
-  }
-  // "never opened the program" is implied when access was never granted —
-  // they physically cannot open it. Don't double-flag the same person.
-  if(!a.started && !noAccess(a)) f.push(['Signed up but never opened the program','bad']);
-  if(a.started && a.days_inactive >= 10) f.push([`Inactive ${a.days_inactive} days`,'bad']);
-  else if(a.started && a.days_inactive >= 5) f.push([`Quiet for ${a.days_inactive} days`,'warn']);
-  if(a.avg_pain !== null && +a.avg_pain >= 5) f.push([`Average pain ${a.avg_pain}/10`,'warn']);
-  if(!a.phone_wa)                      f.push(['No WhatsApp number on file','warn']);
-  // Has access, but no row in the payment ledger — someone let in without
-  // the grant being recorded. Only meaningful once they actually have access.
-  if(!noAccess(a) && !grantedEmails.has(String(a.email||'').trim().toLowerCase()))
-    f.push(['Access granted but no payment recorded','warn']);
+  if (noAccess(a)) f.push([`Waiting on locked screen since ${fmt(a.created_at)}`, 'crit', 'grant']);
+  else if (a.days_left <= 0) f.push([a.days_left === 0 ? 'Access expired today' : `Expired ${Math.abs(a.days_left)}d ago`, 'bad', 'wa']);
+  else if (a.days_left <= 14) f.push([`Access ends in ${a.days_left}d`, 'warn', 'wa']);
+  if (!a.started && !noAccess(a)) f.push(['Never opened the program', 'bad', 'wa']);
+  if (a.started && a.days_inactive >= 7) f.push([`Quiet for ${a.days_inactive} days`, a.days_inactive >= 10 ? 'bad' : 'warn', 'wa']);
+  if (a.avg_pain !== null && +a.avg_pain >= 5) f.push([`High avg pain (${a.avg_pain}/10)`, 'warn', 'wa']);
+  if (!a.phone_wa) f.push(['No WhatsApp number on file', 'warn', 'open']);
+  if (!noAccess(a) && !grantedEmails.has(String(a.email || '').trim().toLowerCase())) f.push(['No payment recorded', 'warn', 'open']);
   return f;
 }
-function status(a){
-  if(noAccess(a))       return ['NEVER GRANTED','crit'];
-  if(a.days_left <= 0)  return ['EXPIRED','bad'];
-  if(a.days_left <= 14) return ['ENDING','warn'];
-  if(!a.started)        return ['NOT STARTED','dead'];
-  return ['ACTIVE','ok'];
+
+function getStatus(a) {
+  if (noAccess(a)) return ['Locked', 'crit'];
+  if (a.days_left <= 0) return ['Expired', 'bad'];
+  if (a.days_left <= 14) return [`${a.days_left}d left`, 'warn'];
+  if (!a.started) return ['Not started', 'muted'];
+  if (a.days_inactive >= 7) return [`Quiet ${a.days_inactive}d`, 'warn'];
+  return ['Active', 'ok'];
 }
 
-/* ── render ── */
-function render(){
-  // attention
-  const items = [];
-  roster.forEach(a => flags(a).forEach(([why, sev]) => items.push({a, why, sev})));
-  const rank = { crit:0, bad:1, warn:2 };
-  items.sort((x,y) => rank[x.sev] - rank[y.sev]);
-
-  $('attn').innerHTML =
-    `<div class="attn-h">
-       <h2>Needs you</h2>
-       <p>${items.length ? items.length + ' open item' + (items.length>1?'s':'') + ' across ' + new Set(items.map(i=>i.a.id)).size + ' athletes' : 'Nothing outstanding'}</p>
-     </div>` +
-    (items.length ? items.map((i,ix) => {
-      const wa = waNum(i.a.phone_wa);
-      return `<div class="flag" data-id="${i.a.id}">
-        <div class="why" style="background:var(--${i.sev==='warn'?'warn':'bad'})"></div>
-        <div class="body">
-          <div class="who">${esc(i.a.full_name) || esc(i.a.email)}</div>
-          <div class="reason">${esc(i.why)}</div>
-        </div>
-        <div class="act">
-          ${i.sev==='crit' ? `<button class="iconbtn grant" data-grant="${i.a.id}" data-stop>Grant 90d</button>` : ''}
-          <a class="iconbtn ${wa?'':'off'}" href="${wa?'https://wa.me/'+wa:'#'}" target="_blank" rel="noopener" data-stop>WA</a>
-          <a class="iconbtn" href="mailto:${esc(i.a.email)}" data-stop>Mail</a>
-        </div>
-      </div>`;
-    }).join('') : '<div class="allclear">All clear. Nobody is stalled, expiring, or missing data.</div>');
-
-  // vitals
-  const started = roster.filter(a=>a.started).length;
-  const active7 = roster.filter(a=>a.days_inactive !== null && a.days_inactive <= 7).length;
-  const pains = roster.filter(a=>a.avg_pain!==null).map(a=>+a.avg_pain);
-  const avgPain = pains.length ? (pains.reduce((s,n)=>s+n,0)/pains.length).toFixed(1) : '—';
-  // days_left > 0, not >= 0 — 0 is already expired (see the note above flags())
-  const soon = roster.filter(a=>a.days_left!==null && a.days_left>0 && a.days_left<=30).length;
-  const lockedOut = roster.filter(noAccess).length;
-
-  $('vitals').innerHTML = [
-    ['Athletes', roster.length, false],
-    ['Started', started + '/' + roster.length, started < roster.length],
-    ['Active 7d', active7, false],
-    ['Locked out', lockedOut, lockedOut > 0],
-    ['Avg pain', avgPain, false],
-    ['Ending 30d', soon, soon > 0]
-  ].map(([l,n,acc]) => `<div class="vital"><div class="n mono ${acc?'acc':''}">${n}</div><div class="l">${l}</div></div>`).join('');
-
-  // cases
-  // never-granted sorts above even the longest-expired athlete
-  const order = [...roster].sort((a,b) => {
-    const s = x => noAccess(x) ? -1e9 : x.days_left;
-    return s(a) - s(b);
-  });
-
-  $('cases').innerHTML = order.map(a => {
-    const [txt, sev] = status(a);
-    const ph = a.current_phase;
-    const ladder = [0,1,2,3].map(i =>
-      `<div class="rung ${ph===null ? '' : i < ph ? 'done' : i === ph ? 'now' : ''}"></div>`).join('');
-
-    // 8-week session spark
-    const mine = logs.filter(l => l.user_id === a.id);
-    const now = Date.now();
-    const weeks = Array.from({length:SPARK_WEEKS},(_,i)=>{
-      const end = now - i*7*DAY, start = end - 7*DAY;
-      return mine.filter(l=>{ const t=new Date(l.session_date).getTime(); return t>start && t<=end; }).length;
-    }).reverse();
-    const peak = Math.max(1, ...weeks);
-    const spark = weeks.map(n => `<i class="${n?'on':''}" style="height:${Math.max(8,(n/peak)*100)}%"></i>`).join('');
-
-    let runway = '';
-    if(!noAccess(a)){
-      const total = 90, left = Math.max(0, Math.min(100, (a.days_left/total)*100));
-      const f = a.days_left <= 0 ? 'bad' : a.days_left <= 14 ? 'warn' : 'ok';
-      runway = `<div class="track"><div class="fill f-${f}" style="width:${a.days_left<=0?100:left}%"></div></div>`;
-    }
-
-    return `<div class="case" data-id="${a.id}">
-      <div class="case-top">
-        <div style="min-width:0">
-          <div class="nm">${esc(a.full_name) || 'No name yet'}</div>
-          <div class="em">${esc(a.email)}</div>
-        </div>
-        <div class="pill p-${sev}">${txt}</div>
-      </div>
-      <div class="ladder">${ladder}</div>
-      <div class="ladder-l">
-        <span>${ph===null ? 'Never started' : 'Phase ' + (ph+1) + ' of 4'}</span>
-        <span class="mono">${noAccess(a) ? 'never granted' : a.days_left<0 ? Math.abs(a.days_left)+'d overdue' : a.days_left===0 ? 'overdue' : a.days_left+'d left'}</span>
-      </div>
-      ${runway}
-      <div class="metrics">
-        <div class="metric"><div class="v mono">${a.sessions}</div><div class="k">Sessions</div></div>
-        <div class="metric"><div class="v mono">${a.sessions_7d}</div><div class="k">Last 7d</div></div>
-        <div class="metric"><div class="v mono">${a.avg_pain ?? '—'}</div><div class="k">Avg pain</div></div>
-        <div class="metric"><div class="v mono">${a.assessments}</div><div class="k">Assessments</div></div>
-        <div class="metric"><div class="v mono">${a.days_inactive ?? '—'}</div><div class="k">Days quiet</div></div>
-      </div>
-      <div class="spark">${spark}</div>
+function ringSVG(done, total = 4, size = 66) {
+  const r = 27, circ = 2 * Math.PI * r;
+  const pct = Math.min(1, done / total);
+  const off = circ * (1 - pct);
+  const full = done >= total;
+  const numSize = size >= 72 ? 25 : size > 60 ? 22 : 19;
+  const subSize = size >= 72 ? 10.5 : 9.5;
+  return `
+    <div class="ring-box" style="width:${size}px;height:${size}px">
+      <svg viewBox="0 0 68 68" style="width:${size}px;height:${size}px">
+        <circle class="ring-bg" cx="34" cy="34" r="${r}"/>
+        <circle class="ring-fg ${full ? 'full' : ''}" cx="34" cy="34" r="${r}" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/>
+      </svg>
+      <div class="ring-txt"><strong style="font-size:${numSize}px">${done}/${total}</strong><span style="font-size:${subSize}px">week</span></div>
     </div>`;
+}
+
+/* ── Render Everything ── */
+function render() {
+  renderBento();
+  renderVipDeck();
+  renderAttention();
+  renderAllAthletes();
+  renderBroadcastView();
+}
+
+function renderBento() {
+  // 1) 6-week training volume bar chart
+  const w0 = startOfCurrentWeekMs();
+  const weeks = [5, 4, 3, 2, 1, 0].map(ago => {
+    const s = w0 - ago * 7 * DAY, e = s + 7 * DAY;
+    return logs.filter(l => {
+      const t = new Date(l.session_date + 'T12:00:00').getTime();
+      return t >= s && t < e;
+    }).length;
+  });
+  const nowVol = weeks[5], prevVol = weeks[4];
+  const peak = Math.max(1, ...weeks);
+  $('vol-now').textContent = nowVol;
+  $('vol-sub').textContent = `sessions logged this week across ${roster.length} athletes`;
+  const deltaEl = $('vol-delta');
+  if (prevVol > 0) {
+    const pct = Math.round(((nowVol - prevVol) / prevVol) * 100);
+    deltaEl.textContent = (pct >= 0 ? '+' : '') + pct + '% vs last wk';
+    deltaEl.className = 'delta-pill' + (pct < 0 ? ' down' : '');
+  } else {
+    deltaEl.textContent = nowVol > 0 ? 'Active week' : 'No logs yet';
+    deltaEl.className = 'delta-pill';
+  }
+  const wLabels = ['W-5', 'W-4', 'W-3', 'W-2', 'W-1', 'Now'];
+  $('vol-chart').innerHTML = weeks.map((n, i) => `
+    <div class="cb-col ${i === 5 ? 'now' : ''}">
+      <span class="cb-val">${n}</span>
+      <div class="cb-bar" style="height:${Math.max(8, Math.round((n / peak) * 86))}%"></div>
+      <span class="cb-lbl">${wLabels[i]}</span>
+    </div>`).join('');
+
+  // 2) Friday VIP Routine Ring
+  const vips = roster.filter(a => a.tier === 'vip');
+  const friDone = vips.filter(isFridayDone).length;
+  const left = vips.length - friDone;
+  $('fri-num').textContent = `${friDone}/${vips.length}`;
+  $('fri-badge').textContent = vips.length === 0 ? 'NO VIPS YET' : left === 0 ? 'ALL DONE' : `${left} LEFT`;
+  const pct = vips.length ? friDone / vips.length : 0;
+  $('fri-ring').setAttribute('stroke-dashoffset', (201 * (1 - pct)).toFixed(1));
+  $('fri-desc').textContent = vips.length === 0
+    ? 'Tap any athlete below and click "Move to VIP" to start tracking their weekly Friday check-ins.'
+    : left === 0
+      ? 'Every VIP athlete has been checked in for this Friday.'
+      : `${left} VIP athlete${left > 1 ? 's' : ''} still pending this Friday. Scroll the VIP cards below.`;
+
+  // 3) Phase Donut Chart
+  const counts = [0, 0, 0, 0, 0]; // P1, P2, P3, P4, Not started
+  roster.forEach(a => {
+    if (a.current_phase === null || a.current_phase === undefined) counts[4]++;
+    else counts[Math.min(3, Math.max(0, a.current_phase))]++;
+  });
+  const total = Math.max(1, roster.length);
+  const active7 = roster.filter(a => a.days_inactive !== null && a.days_inactive <= 7).length;
+  const activePct = Math.round((active7 / total) * 100);
+  $('ph-total').textContent = `${pad(roster.length)} TOTAL`;
+
+  const segs = [
+    { label: 'Phase 1', n: counts[0], color: '#111315' },
+    { label: 'Phase 2', n: counts[1], color: '#E8663D' },
+    { label: 'Phase 3', n: counts[2], color: '#686E75' },
+    { label: 'Phase 4 / RTS', n: counts[3], color: '#168A57' }
+  ];
+  if (counts[4] > 0) segs.push({ label: 'Not started', n: counts[4], color: '#C9C2B6' });
+
+  const circ = 276.46;
+  let offset = 0;
+  const arcs = segs.map(s => {
+    const len = (s.n / total) * circ;
+    const html = len > 0
+      ? `<circle cx="60" cy="60" r="44" fill="none" stroke="${s.color}" stroke-width="14" stroke-dasharray="${len.toFixed(1)} ${circ}" stroke-dashoffset="${(-offset).toFixed(1)}" transform="rotate(-90 60 60)"/>`
+      : '';
+    offset += len;
+    return html;
   }).join('');
 
-  document.querySelectorAll('[data-id]').forEach(el => {
+  $('phase-donut').innerHTML = `
+    <circle cx="60" cy="60" r="44" fill="none" stroke="#EAE4DA" stroke-width="14"/>
+    ${arcs}
+    <text x="60" y="57" text-anchor="middle" font-family="Bebas Neue" font-size="29" fill="#111315">${activePct}%</text>
+    <text x="60" y="72" text-anchor="middle" font-family="IBM Plex Sans Arabic" font-size="10" font-weight="700" fill="#666C73">ACTIVE 7D</text>`;
+
+  $('phase-legend').innerHTML = segs.map(s =>
+    `<div class="leg-row"><span class="leg-l"><i class="leg-dot" style="background:${s.color}"></i>${s.label}</span><span>${pad(s.n)}</span></div>`
+  ).join('');
+}
+
+function renderVipDeck() {
+  const vips = roster.filter(a => a.tier === 'vip').sort((a, b) => Number(isFridayDone(a)) - Number(isFridayDone(b)));
+  if (!vips.length) {
+    $('vip-deck').innerHTML = `<div class="empty-vip">No VIP athletes yet. Click any athlete below and tap <strong>Move to VIP</strong> to pin them here with weekly 4/4 rings &amp; clinical test bars.</div>`;
+    return;
+  }
+  const labels = ['W-3', 'W-2', 'W-1', 'Now'];
+  $('vip-deck').innerHTML = vips.map(a => {
+    const ws = getWeeklyStats(a);
+    const full = ws.thisWeek >= 4;
+    const fri = isFridayDone(a);
+    const tests = getAthleteTestBars(a);
+    const topTests = tests.bars.slice(0, 4);
+    return `
+      <div class="vip-card" data-open="${a.id}" data-wa="friday">
+        <div class="vc-top">
+          <div style="min-width:0">
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;flex-wrap:wrap">
+              <span class="tag t-vip">VIP</span>
+              <span class="tag ${fri ? 't-ok' : 't-muted'}">${fri ? 'Friday Done' : 'Friday Pending'}</span>
+            </div>
+            <h3 class="vc-name">${esc(a.full_name) || esc(a.email)}</h3>
+            <div class="vc-meta">${esc(a.sport || 'Ankle Rehab')} · Phase ${a.current_phase === null ? '—' : a.current_phase + 1}/4 · Pain ${a.avg_pain ?? '—'}/10</div>
+          </div>
+          ${ringSVG(ws.thisWeek, 4, 68)}
+        </div>
+
+        <div class="w4-visual">
+          <div class="w4-left">
+            <span class="lbl">This week (A · B · A · B)</span>
+            <div class="slots-row">
+              ${ws.slots.map((on, i) => `<span class="slot-pill ${on ? 'on' : ''} ${full ? 'full' : ''}">${SLOT_LABELS[i]}</span>`).join('')}
+            </div>
+          </div>
+          <div class="mini-bars" title="Last 4 weeks sessions out of 4">
+            ${ws.w4.map((n, i) => `
+              <div class="mb-c">
+                <div class="mb-b ${i === 3 ? 'now' : n >= 4 ? 'hit' : ''}" style="height:${Math.max(5, Math.round((Math.min(4, n) / 4) * 28))}px"></div>
+                <span class="mb-l">${labels[i]}</span>
+              </div>`).join('')}
+          </div>
+        </div>
+
+        <div class="test-bars">
+          ${topTests.length
+            ? topTests.map(t => `
+                <div class="tb-row">
+                  <div class="tb-head"><span>${esc(t.k)}</span><span>${esc(t.v)}</span></div>
+                  <div class="tb-track"><div class="tb-fill ${t.cls}" style="width:${t.pct}%"></div></div>
+                </div>`).join('')
+            : `<div style="font-size:12.5px;color:var(--ink-muted);padding:6px 0">No clinical tests recorded yet.</div>`}
+        </div>
+
+        <div class="vc-foot">
+          <button type="button" class="btn btn-ember btn-sm" style="flex:1" data-open="${a.id}" data-wa="friday" data-stop>Friday WhatsApp</button>
+          <button type="button" class="btn ${fri ? 'btn-ok-light' : 'btn-chalk-out'} btn-sm" data-fri="${a.id}" data-stop>${fri ? 'Done' : 'Mark done'}</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderAttention() {
+  const items = [];
+  roster.forEach(a => getFlags(a).forEach(([why, sev, act]) => items.push({ a, why, sev, act })));
+  const rank = { crit: 0, bad: 1, warn: 2 };
+  items.sort((x, y) => rank[x.sev] - rank[y.sev]);
+  $('attn-sub').textContent = items.length
+    ? `${items.length} open item${items.length > 1 ? 's' : ''} across ${new Set(items.map(i => i.a.id)).size} athletes.`
+    : 'All clear — nobody is locked out, stalled, or high pain.';
+
+  $('attn-strip').innerHTML = items.length ? items.map(i => `
+    <div class="attn-pill-card" data-open="${i.a.id}" data-wa="inactive">
+      <div style="display:flex;align-items:center;gap:11px;min-width:0">
+        <span class="attn-dot ${i.sev}"></span>
+        <div style="min-width:0">
+          <div style="font-weight:700;color:var(--chalk);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(i.a.full_name) || esc(i.a.email)}</div>
+          <div style="font-size:12.5px;color:rgba(245,242,236,.68)">${esc(i.why)}</div>
+        </div>
+      </div>
+      ${i.act === 'grant'
+        ? `<button type="button" class="btn btn-ember btn-sm" data-grant="${i.a.id}" data-stop>Grant 90d</button>`
+        : i.act === 'wa'
+          ? `<button type="button" class="btn btn-chalk-out btn-sm" data-open="${i.a.id}" data-wa="inactive" data-stop>WhatsApp</button>`
+          : `<button type="button" class="btn btn-obs btn-sm" data-open="${i.a.id}" data-stop>Open</button>`}
+    </div>`).join('') : `<div class="empty-vip" style="grid-column:1/-1">All clear. Nothing needs your attention right now.</div>`;
+}
+
+function renderAllAthletes() {
+  const vCount = roster.filter(a => a.tier === 'vip').length;
+  const rCount = roster.length - vCount;
+  const fCount = roster.filter(a => getFlags(a).length > 0).length;
+  document.querySelector('[data-f="all"]').textContent = `All (${roster.length})`;
+  document.querySelector('[data-f="vip"]').textContent = `VIP (${vCount})`;
+  document.querySelector('[data-f="regular"]').textContent = `Regular (${rCount})`;
+  document.querySelector('[data-f="followup"]').textContent = `Needs follow-up (${fCount})`;
+
+  const list = [...roster]
+    .filter(a => {
+      if (filter === 'vip' && a.tier !== 'vip') return false;
+      if (filter === 'regular' && a.tier !== 'regular') return false;
+      if (filter === 'followup' && getFlags(a).length === 0) return false;
+      if (query) {
+        const hay = `${a.full_name || ''} ${a.email || ''} ${a.phone_wa || ''} ${a.sport || ''}`.toLowerCase();
+        if (!hay.includes(query)) return false;
+      }
+      return true;
+    })
+    .sort((a, b) => {
+      const s = x => noAccess(x) ? -1e9 : x.days_left;
+      return s(a) - s(b);
+    });
+
+  $('ath-grid').innerHTML = list.length ? list.map(a => {
+    const ws = getWeeklyStats(a);
+    const [stTxt, stSev] = getStatus(a);
+    const ph = a.current_phase;
+    const ladder = [0, 1, 2, 3].map(i => `<i class="${ph === null ? '' : i < ph ? 'done' : i === ph ? 'now' : ''}"></i>`).join('');
+    const daysTxt = noAccess(a) ? 'No access' : a.days_left <= 0 ? 'Expired' : `${a.days_left}d left`;
+    const hasPush = pushUserIds.has(String(a.id));
+    const wa = waNum(a.phone_wa);
+    const painClr = a.avg_pain >= 5 ? 'var(--bad)' : a.avg_pain >= 3 ? 'var(--ember-dark)' : 'var(--good)';
+    return `
+      <div class="ath-card" data-open="${a.id}" data-wa="${a.tier === 'vip' ? 'friday' : 'inactive'}">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <div style="min-width:0">
+            <div style="display:flex;align-items:center;gap:5px;margin-bottom:5px;flex-wrap:wrap">
+              ${a.tier === 'vip' ? '<span class="tag t-vip">VIP</span>' : ''}
+              <span class="tag t-${stSev}">${stTxt}</span>
+              ${hasPush ? '<span class="tag t-muted">Push</span>' : ''}
+            </div>
+            <div style="font-family:var(--font-head);font-size:17px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(a.full_name) || 'No name yet'}</div>
+            <div style="font-size:12.5px;font-weight:600;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(a.phone_wa || a.email)}</div>
+          </div>
+          ${ringSVG(ws.thisWeek, 4, 74)}
+        </div>
+
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--ink-mid);margin-bottom:5px">
+            <span>${ph === null ? 'Not started' : `Phase ${ph + 1} of 4`}${a.sport ? ' · ' + esc(a.sport) : ''}</span>
+            <span style="color:${a.days_left !== null && a.days_left <= 14 ? 'var(--bad)' : 'var(--ink-muted)'}">${daysTxt}</span>
+          </div>
+          <div class="phase-ladder">${ladder}</div>
+        </div>
+
+        <div class="ath-stats">
+          <div class="as-item"><div class="av">${a.sessions}</div><div class="ak">Sessions</div></div>
+          <div class="as-item"><div class="av" style="color:${a.avg_pain !== null ? painClr : 'var(--ink-muted)'}">${a.avg_pain ?? '—'}</div><div class="ak">Pain</div></div>
+          <div class="as-item"><div class="av">${a.assessments}</div><div class="ak">Tests</div></div>
+          <div class="as-item"><div class="av">${a.days_inactive !== null ? a.days_inactive + 'd' : '—'}</div><div class="ak">Quiet</div></div>
+        </div>
+
+        <div class="ath-foot">
+          ${wa
+            ? `<button type="button" class="btn btn-ember btn-sm" style="flex:1" data-open="${a.id}" data-wa="${a.tier === 'vip' ? 'friday' : 'inactive'}" data-stop>WhatsApp</button>`
+            : `<span style="font-size:12px;font-weight:700;color:var(--ink-muted)">No WhatsApp saved</span>`}
+          <button type="button" class="btn btn-chalk-out btn-sm" data-open="${a.id}" data-stop>Details</button>
+        </div>
+      </div>`;
+  }).join('') : `<div class="empty-vip" style="grid-column:1/-1">No athletes match this filter.</div>`;
+
+  bindDynamicClicks();
+}
+
+function renderBroadcastView() {
+  const total = Math.max(1, roster.length);
+  const subCount = roster.filter(a => pushUserIds.has(String(a.id))).length;
+  const pct = Math.round((subCount / total) * 100);
+  $('bc-push-badge').textContent = pushStatsReady ? `${subCount} Push Active` : 'Push API offline';
+  $('bc-push-badge').className = 'tag ' + (pushStatsReady ? 't-ok' : 't-muted');
+  $('push-cov-bar').style.width = pct + '%';
+  $('push-cov-txt').textContent = pushStatsReady
+    ? `${pad(subCount)} of ${pad(roster.length)} athletes (${pct}%) have Push Notifications enabled`
+    : 'Deploy upgraded bti-push Worker to view live push coverage & send broadcasts.';
+
+  const aud = $('bc-audience').value;
+  const targets = roster.filter(a => {
+    if (!pushUserIds.has(String(a.id))) return false;
+    if (aud === 'vip') return a.tier === 'vip';
+    if (aud === 'regular') return a.tier !== 'vip';
+    return true;
+  });
+  $('bc-target-info').textContent = `Will send Push to ${targets.length} subscribed athlete${targets.length === 1 ? '' : 's'}.`;
+
+  // WhatsApp fallback queue for active athletes without Push
+  const waFallback = roster.filter(a => !noAccess(a) && a.days_left > 0 && !pushUserIds.has(String(a.id)));
+  $('wa-q-cnt').textContent = `${waFallback.length} athletes`;
+  $('bc-wa-queue').innerHTML = waFallback.length ? waFallback.map(a => {
+    const wa = waNum(a.phone_wa);
+    const sent = sentUpdateIds.has(a.id);
+    const msg = buildSmartWa(a, 'update');
+    return `
+      <div class="bc-wa-row">
+        <div>
+          <div style="font-weight:700;color:var(--ink);font-size:14px">${esc(a.full_name) || esc(a.email)} ${a.tier === 'vip' ? '<span class="tag t-vip">VIP</span>' : ''}</div>
+          <div style="font-size:12px;color:var(--ink-muted)">${esc(a.phone_wa || 'No WhatsApp number')}</div>
+        </div>
+        <div style="display:flex;gap:7px">
+          ${wa
+            ? `<a class="btn ${sent ? 'btn-ok-light' : 'btn-ember'} btn-sm" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener" data-wa-bc="${a.id}">${sent ? 'Sent' : 'Send WhatsApp'}</a>`
+            : `<span class="tag t-muted">No phone</span>`}
+        </div>
+      </div>`;
+  }).join('') : `<div style="font-size:13.5px;color:var(--ink-muted);padding:8px 0">Every active athlete has Push Notifications enabled!</div>`;
+
+  document.querySelectorAll('[data-wa-bc]').forEach(el => {
+    el.onclick = () => {
+      sentUpdateIds.add(el.dataset.waBc);
+      if (hasV2Schema) sb.rpc('admin_log_followup', { p_user_id: el.dataset.waBc, p_kind: 'update', p_channel: 'whatsapp', p_note: 'App update sent' });
+      setTimeout(renderBroadcastView, 250);
+    };
+  });
+}
+
+function bindDynamicClicks() {
+  document.querySelectorAll('[data-open]').forEach(el => {
     el.onclick = e => {
-      if(e.target.closest('[data-stop]')) { e.stopPropagation(); return; }
-      open(roster.find(a => a.id === el.dataset.id));
+      if (e.target.closest('[data-stop]') && !el.hasAttribute('data-stop')) return;
+      if (el.hasAttribute('data-stop')) e.stopPropagation();
+      const a = roster.find(x => x.id === el.dataset.open);
+      if (a) openSheet(a, el.dataset.wa);
     };
   });
 
-  // one-tap grant straight from the attention queue
   document.querySelectorAll('[data-grant]').forEach(btn => {
     btn.onclick = async e => {
       e.stopPropagation();
       btn.disabled = true; btn.textContent = 'Granting…';
-      const { error } = await setExpiry(btn.dataset.grant, endOfDay(new Date(Date.now() + 90*DAY)));
-      if(error){ btn.disabled = false; btn.textContent = 'Grant 90d'; return toast(error.message, true); }
+      const { error } = await setExpiry(btn.dataset.grant, endOfDay(new Date(Date.now() + 90 * DAY)));
+      if (error) { btn.disabled = false; btn.textContent = 'Grant 90d'; return toast(error.message, true); }
       toast('Granted 90 days'); load();
+    };
+  });
+
+  document.querySelectorAll('[data-fri]').forEach(btn => {
+    btn.onclick = async e => {
+      e.stopPropagation();
+      if (!hasV2Schema) return toast('Run migration_dashboard_v2.sql in Supabase first', true);
+      const a = roster.find(x => x.id === btn.dataset.fri);
+      if (!a) return;
+      btn.disabled = true;
+      const done = isFridayDone(a);
+      const { error } = done
+        ? await sb.rpc('admin_clear_friday_checkin', { p_user_id: a.id, p_since: currentFridayWindowISO() })
+        : await sb.rpc('admin_log_followup', { p_user_id: a.id, p_kind: 'friday_vip', p_channel: 'whatsapp', p_note: 'Friday VIP check-in' });
+      btn.disabled = false;
+      if (error) return toast(error.message, true);
+      a.last_friday_checkin_at = done ? null : new Date().toISOString();
+      render();
+      toast(done ? 'Marked pending' : `${a.full_name || 'VIP'} checked in for Friday`);
     };
   });
 }
 
-/* access_expires_at has no column grant for `authenticated` — that is what
-   stops an athlete self-granting access. Admin writes go through the
-   security-definer RPC instead, which touches that one column and nothing
-   else. Never write access_expires_at with a direct .update(). */
-const endOfDay = d => { const x = new Date(d); x.setHours(23,59,59,0); return x.toISOString(); };
-const setExpiry = (id, isoOrNull) =>
-  sb.rpc('admin_set_access_expiry', { p_user_id: id, p_expires_at: isoOrNull });
+/* ── Broadcast Push Handler ── */
+$('bc-audience').onchange = renderBroadcastView;
+$('bc-send-btn').onclick = async () => {
+  const title = $('bc-title').value.trim();
+  const body = $('bc-body').value.trim();
+  if (!title || !body) return toast('Title and message are required', true);
+  const aud = $('bc-audience').value;
+  const targets = roster.filter(a => {
+    if (!pushUserIds.has(String(a.id))) return false;
+    if (aud === 'vip') return a.tier === 'vip';
+    if (aud === 'regular') return a.tier !== 'vip';
+    return true;
+  });
+  if (!targets.length) return toast('No subscribed Push devices match this audience', true);
+  if (!window.confirm(`Send Push Notification to ${targets.length} athlete(s)?\n\n"${title}"\n${body}`)) return;
 
-/* ── sheet ── */
-/* The sheet is one component in two modes. `edit` is the original athlete
-   sheet; `new` reuses the same fields to create an athlete. setMode() is the
-   only place that decides what each mode shows. */
-const pendingPhaseAdvances = new Set();
-
-function renderPhaseAdvance() {
-  const phase = editing?.current_phase;
-  const available = mode === 'edit' && Number.isInteger(phase) && phase >= 0 && phase < 3;
-  $('w-phase-advance').classList.toggle('hide', !available);
-  const button = $('phase-advance');
-  if (available) {
-    button.disabled = pendingPhaseAdvances.has(editing.id);
-    button.textContent = button.disabled ? 'Advancing…' : 'Advance to Phase ' + (phase + 2);
+  const btn = $('bc-send-btn');
+  btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    const res = await fetch(PUSH_API + '/api/admin/broadcast', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + session.access_token },
+      body: JSON.stringify({
+        title_ar: title,
+        body_ar: body,
+        user_ids: targets.map(t => t.id)
+      })
+    });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok || !j.ok) throw new Error(j.error || ('HTTP ' + res.status));
+    toast(`Push sent to ${j.sent} device(s)`);
+    loadPushStats().then(renderBroadcastView);
+  } catch (e) {
+    toast('Broadcast failed: ' + e.message, true);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Send Push Broadcast';
   }
-}
-
-$('phase-advance').onclick = async () => {
-  const athlete = editing;
-  if (mode !== 'edit' || !athlete || pendingPhaseAdvances.has(athlete.id)) return;
-  const phase = athlete.current_phase;
-  if (!Number.isInteger(phase) || phase < 0 || phase >= 3) return;
-  const name = athlete.full_name || athlete.email;
-  if (!window.confirm('Advance ' + name + ' from Phase ' + (phase + 1) + ' to Phase ' + (phase + 2)
-    + '?\n\nConfirm that the athlete meets the exit criteria for their current phase.')) return;
-
-  pendingPhaseAdvances.add(athlete.id);
-  renderPhaseAdvance();
-  const {data, error} = await edgeFn('advance_phase', {user_id: athlete.id, expected_phase: phase})
-    .catch(() => ({error: {message: 'Could not verify the new phase. Reopen the athlete to check it.'}}));
-  pendingPhaseAdvances.delete(athlete.id);
-  if (error || data?.current_phase !== phase + 1) {
-    renderPhaseAdvance();
-    if (error?.code === 'PHASE_CHANGED' && editing?.id === athlete.id) {
-      $('phase-advance').disabled = true;
-      load();
-    }
-    return toast(error?.message || 'Could not verify the new phase. Reopen the athlete to check it.', true);
-  }
-
-  athlete.current_phase = data.current_phase;
-  const rosterEntry = roster.find(entry => entry.id === athlete.id);
-  if (rosterEntry) rosterEntry.current_phase = Math.max(rosterEntry.current_phase ?? 0, data.current_phase);
-  if (editing?.id === athlete.id) {
-    editing.current_phase = Math.max(editing.current_phase, data.current_phase);
-    const displayPhase = (editing.current_phase + 1) + ' of 4';
-    $('sh-phase').textContent = displayPhase;
-    $('d-phase').textContent = 'phase ' + displayPhase;
-    renderPhaseAdvance();
-  }
-  render();
-  toast(name + ' advanced to Phase ' + (data.current_phase + 1) + '. Ask them to reopen the program.');
 };
 
-
-function setMode(next){
-  mode = next;
-  renderPhaseAdvance();
-  const isNew = next === 'new';
-  $('w-email').classList.toggle('hide', !isNew);
-  $('w-payment').classList.toggle('hide', !isNew);
-  $('sh-contact').classList.toggle('hide', isNew);
-  $('sh-clin').classList.toggle('hide', isNew);
-  $('w-clinical').classList.toggle('hide', isNew);
-  $('w-injury').classList.toggle('hide', isNew);
-  $('w-dates').classList.toggle('one', isNew);
-  $('w-danger').classList.toggle('hide', isNew);
-  $('w-result').classList.add('hide');
-  $('sh-save').classList.remove('hide');
-  $('sh-save').textContent = isNew ? 'Create athlete' : 'Save changes';
-  $('sh-cancel').textContent = 'Cancel';
+/* ── CSV Exports ── */
+function downloadCSV(filename, headers, rows) {
+  const escCsv = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const csv = '\uFEFF' + [headers.map(escCsv).join(','), ...rows.map(r => r.map(escCsv).join(','))].join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('Downloaded ' + filename);
 }
 
-function openNew(){
+$('exp-all-csv').onclick = () => {
+  const headers = ['Name', 'Email', 'WhatsApp', 'Tier', 'Sport', 'Phase', 'This Week (/4)', 'Total Sessions', 'Avg Pain', 'Days Quiet', 'Access Expires', 'Days Left', 'Push Enabled', 'Last Contacted'];
+  const rows = roster.map(a => {
+    const ws = getWeeklyStats(a);
+    return [
+      a.full_name || '', a.email || '', a.phone_wa || '', a.tier, a.sport || '',
+      a.current_phase === null ? 'Not started' : `Phase ${a.current_phase + 1}`,
+      `${ws.thisWeek}/4`, a.sessions, a.avg_pain ?? '', a.days_inactive ?? '',
+      iso(a.access_expires_at), a.days_left ?? '', pushUserIds.has(String(a.id)) ? 'Yes' : 'No',
+      iso(a.last_contacted_at)
+    ];
+  });
+  downloadCSV(`bti-athletes-${iso(Date.now())}.csv`, headers, rows);
+};
+
+$('exp-vip-csv').onclick = () => {
+  const vips = roster.filter(a => a.tier === 'vip');
+  const headers = ['Name', 'Sport', 'Phase', 'This Week (/4)', 'Avg Pain', 'WBLT Asym (cm)', 'Calf Raise (reps)', 'Eyes-Open Bal (s)', 'Eyes-Closed Bal (s)', 'Y-Balance (%)', 'Side Hop (%)', 'Single Hop (%)', 'Confidence (/10)', 'Last Assessment'];
+  const rows = vips.map(a => {
+    const ws = getWeeklyStats(a);
+    const r = assessmentsByUser.get(a.id)?.[0];
+    const p = parseAssessment(r?.results);
+    return [
+      a.full_name || '', a.sport || '', a.current_phase === null ? '—' : `Phase ${a.current_phase + 1}`,
+      `${ws.thisWeek}/4`, a.avg_pain ?? '', p.wbltAsym ?? '', p.calfRaise ?? '',
+      p.balanceOpen ?? '', p.balanceClosed ?? '', p.yBalance ?? '', p.sideHop ?? '',
+      p.singleHop ?? '', p.confidence ?? '', iso(r?.assessed_at)
+    ];
+  });
+  downloadCSV(`bti-vip-tests-${iso(Date.now())}.csv`, headers, rows);
+};
+
+/* ── Drawer / Sheet (Edit & New) ── */
+function switchDrawerTab(dt) {
+  document.querySelectorAll('#drawer-tabs button').forEach(b => b.classList.toggle('on', b.dataset.dt === dt));
+  $('dt-overview').classList.toggle('hide', dt !== 'overview');
+  $('dt-clinical').classList.toggle('hide', dt !== 'clinical');
+  $('dt-manage').classList.toggle('hide', dt !== 'manage');
+}
+document.querySelectorAll('#drawer-tabs button').forEach(b => b.onclick = () => switchDrawerTab(b.dataset.dt));
+
+function setMode(next) {
+  mode = next;
+  const isNew = next === 'new';
+  ['w-top-acts', 'drawer-tabs', 'w-clinical', 'w-injury', 'w-reset-pw', 'w-danger']
+    .forEach(id => $(id).classList.toggle('hide', isNew));
+  ['w-email', 'w-new-tier', 'w-payment'].forEach(id => $(id).classList.toggle('hide', !isNew));
+  $('w-dates').classList.toggle('one', isNew);
+  $('w-result').classList.add('hide');
+  $('pw-result').classList.add('hide');
+  $('pw-custom').value = '';
+  $('sh-save').classList.remove('hide');
+  $('sh-save').textContent = isNew ? 'Create client' : 'Save changes';
+  $('sh-cancel').textContent = 'Cancel';
+  $('form-sec-title').textContent = isNew ? 'New client details' : 'Profile & Access';
+  if (isNew) {
+    $('dt-overview').classList.add('hide');
+    $('dt-clinical').classList.add('hide');
+    $('dt-manage').classList.remove('hide');
+  } else {
+    switchDrawerTab('overview');
+  }
+}
+
+function openNew() {
   editing = null;
   setMode('new');
-  $('sh-name').textContent  = 'New athlete';
-  $('sh-email').textContent = 'Creates the login, sets access, and records the payment.';
-  ['f-email','f-name','f-phone','f-sport','f-pay-ref','f-pay-amount'].forEach(id => $(id).value = '');
+  $('sh-name').textContent = 'New client';
+  $('sh-email').textContent = 'Creates the login, sets access expiry, and records payment.';
+  ['f-email', 'f-name', 'f-phone', 'f-sport', 'f-pay-ref', 'f-pay-amount'].forEach(id => $(id).value = '');
   $('f-pay-method').value = '';
+  $('f-new-tier').value = 'regular';
   $('f-side').value = '';
   $('f-injury').value = '';
-  $('f-exp').value = iso(new Date(Date.now() + 90*DAY));
-  $('scrim').classList.add('open'); $('sheet').classList.add('open');
-  setTimeout(() => $('f-email').focus(), 320);
+  $('f-exp').value = iso(new Date(Date.now() + 90 * DAY));
+  $('scrim').classList.add('open'); $('drawer').classList.add('open');
+  setTimeout(() => $('f-email').focus(), 260);
 }
 $('add-athlete').onclick = openNew;
 
-function open(a){
+function renderPhaseBtn() {
+  const ph = editing?.current_phase;
+  const ok = mode === 'edit' && Number.isInteger(ph) && ph >= 0 && ph < 3;
+  $('phase-advance').classList.toggle('hide', !ok);
+  if (ok) {
+    $('phase-advance').disabled = pendingPhaseAdvances.has(editing.id);
+    $('phase-advance').textContent = $('phase-advance').disabled ? 'Advancing…' : `Advance to Phase ${ph + 2}`;
+  }
+}
+
+function openSheet(a, defWa) {
   editing = a;
   setMode('edit');
   $('sh-name').textContent = a.full_name || 'No name yet';
   $('sh-email').textContent = a.email;
-  const wa = waNum(a.phone_wa);
-  $('sh-wa').href = wa ? 'https://wa.me/'+wa : '#';
-  $('sh-wa').className = 'iconbtn' + (wa ? '' : ' off');
   $('sh-mail').href = 'mailto:' + a.email;
+  $('btn-toggle-vip').textContent = a.tier === 'vip' ? 'VIP · Active' : 'Move to VIP';
+  renderPhaseBtn();
 
+  // Weekly 4/4 visual
+  const ws = getWeeklyStats(a);
+  const full = ws.thisWeek >= 4;
+  const labels = ['W-3', 'W-2', 'W-1', 'Now'];
+  $('sh-wscore').textContent = `${ws.thisWeek} / 4`;
+  $('sh-week-box').innerHTML = `
+    <div class="w4-left">
+      <span class="lbl">This week (A · B · A · B)</span>
+      <div class="slots-row">${ws.slots.map((on, i) => `<span class="slot-pill ${on ? 'on' : ''} ${full ? 'full' : ''}">${SLOT_LABELS[i]}</span>`).join('')}</div>
+    </div>
+    <div class="mini-bars">${ws.w4.map((n, i) => `
+      <div class="mb-c">
+        <div class="mb-b ${i === 3 ? 'now' : n >= 4 ? 'hit' : ''}" style="height:${Math.max(5, Math.round((Math.min(4, n) / 4) * 28))}px"></div>
+        <span class="mb-l">${labels[i]}</span>
+      </div>`).join('')}</div>`;
+
+  // Smart WhatsApp
+  waType = defWa || (a.tier === 'vip' ? 'friday' : 'inactive');
+  document.querySelectorAll('#wa-seg button').forEach(b => b.classList.toggle('on', b.dataset.t === waType));
+  $('sh-wa-text').value = buildSmartWa(a, waType);
+  $('sh-wa-send').disabled = !waNum(a.phone_wa);
+  $('sh-wa-send').textContent = waNum(a.phone_wa) ? 'Send on WhatsApp' : 'No WhatsApp number';
+
+  // VIP Intake Background (Formspree)
+  renderIntakeSection(a);
+  $('sh-intake-edit').classList.add('hide');
+
+  // Clinical tests
+  const t = getAthleteTestBars(a);
+  $('sh-test-date').textContent = t.date ? fmt(t.date) : 'None yet';
+  $('sh-tests').innerHTML = t.bars.length
+    ? t.bars.map(x => `
+        <div class="tb-row">
+          <div class="tb-head"><span>${esc(x.k)}</span><span>${esc(x.v)}</span></div>
+          <div class="tb-track"><div class="tb-fill ${x.cls}" style="width:${x.pct}%"></div></div>
+        </div>`).join('')
+    : '<div style="font-size:13px;color:var(--ink-muted)">No assessments logged yet.</div>';
+
+  // Coach note
+  $('f-note').value = a.coach_notes || '';
+
+  // Program status rows
   $('sh-clin-rows').innerHTML = [
     ['Joined', fmt(a.created_at)],
-    ['Program started', a.start_date ? fmt(a.start_date) : 'never'],
-    ['Last active', a.last_active ? fmt(a.last_active) + ' · ' + a.days_inactive + 'd ago' : '—'],
-    ['Phase', a.current_phase===null ? '—' : (a.current_phase+1) + ' of 4'],
-    ['Sessions logged', a.sessions + (a.last_session ? ' · last ' + fmt(a.last_session) : '')],
-    ['Average pain', a.avg_pain !== null ? a.avg_pain + ' / 10' : '—'],
-    ['Assessments', a.assessments],
-    ['Safety brief read', a.safety_read ? 'yes' : 'no'],
-    ['Return to sport', a.rts_cleared ? 'cleared' : 'not cleared']
-  ].map(([k,v]) => `<div class="row"><span>${k}</span><span class="mono"${k === 'Phase' ? ' id="sh-phase"' : ''}>${esc(v)}</span></div>`).join('');
+    ['Last active', a.last_active ? `${fmt(a.last_active)} (${a.days_inactive}d ago)` : 'Never'],
+    ['Phase', a.current_phase === null ? 'Not started' : `${a.current_phase + 1} of 4`],
+    ['Sessions logged', `${a.sessions}${a.last_session ? ' · last ' + fmt(a.last_session) : ''}`],
+    ['Average pain', a.avg_pain !== null ? `${a.avg_pain} / 10` : '—'],
+    ['Last contacted', fmt(a.last_contacted_at)],
+    ['Return to sport', a.rts_cleared ? 'Cleared' : 'In progress']
+  ].map(([k, v]) => `<div class="info-row"><span>${k}</span><span>${esc(v)}</span></div>`).join('');
 
-  $('f-name').value   = a.full_name || '';
-  $('f-phone').value  = a.phone_wa || '';
-  $('f-sport').value  = a.sport || '';
-  $('f-side').value   = a.injury_side || '';
+  // Form values
+  $('f-name').value = a.full_name || '';
+  $('f-phone').value = a.phone_wa || '';
+  $('f-sport').value = a.sport || '';
+  $('f-side').value = a.injury_side || '';
   $('f-injury').value = iso(a.injury_date);
-  $('f-exp').value    = iso(a.access_expires_at);
+  $('f-exp').value = iso(a.access_expires_at);
 
-  // danger zone — show what deletion destroys before offering the button
+  // Danger zone
   $('d-what').innerHTML = [
     ['Session logs', a.sessions],
     ['Assessments', a.assessments],
     ['Pain scores', '<span id="d-pain">…</span>'],
-    ['Program progress', a.started ? 'phase ' + ((a.current_phase ?? 0) + 1) + ' of 4' : 'none'],
-    ['The login', esc(a.email)]
-  ].map(([k,v]) => `<div class="row"><span>${k}</span><span class="mono"${k === 'Program progress' ? ' id="d-phase"' : ''}>${v}</span></div>`).join('');
-  sb.from('pain_scores').select('id', { count:'exact', head:true }).eq('user_id', a.id)
-    .then(({ count }) => { const el = $('d-pain'); if(el) el.textContent = count ?? '—'; });
+    ['Login email', esc(a.email)]
+  ].map(([k, v]) => `<div class="info-row"><span>${k}</span><span>${v}</span></div>`).join('');
+  sb.from('pain_scores').select('id', { count: 'exact', head: true }).eq('user_id', a.id)
+    .then(({ count }) => { const el = $('d-pain'); if (el) el.textContent = count ?? '—'; });
   $('d-confirm').value = '';
   $('d-confirm').placeholder = a.email;
   $('d-delete').disabled = true;
-  $('d-delete').textContent = 'Delete permanently';
 
-  $('scrim').classList.add('open'); $('sheet').classList.add('open');
+  $('scrim').classList.add('open'); $('drawer').classList.add('open');
 }
-function close(){
-  $('scrim').classList.remove('open'); $('sheet').classList.remove('open');
+
+function closeSheet() {
+  $('scrim').classList.remove('open'); $('drawer').classList.remove('open');
   editing = null; mode = 'edit';
-  $('w-result').classList.add('hide');
-  $('sh-save').classList.remove('hide');
 }
-$('scrim').onclick = close; $('sh-cancel').onclick = close;
+$('scrim').onclick = closeSheet; $('sh-close').onclick = closeSheet; $('sh-cancel').onclick = closeSheet;
 
-/* ── delete ── */
+/* ── Drawer Actions ── */
+document.querySelectorAll('#wa-seg button').forEach(b => {
+  b.onclick = () => {
+    waType = b.dataset.t;
+    document.querySelectorAll('#wa-seg button').forEach(x => x.classList.toggle('on', x === b));
+    if (editing) $('sh-wa-text').value = buildSmartWa(editing, waType);
+  };
+});
+
+$('sh-wa-copy').onclick = () => copyText($('sh-wa-text').value, 'Message copied');
+$('sh-wa-send').onclick = async () => {
+  if (!editing) return;
+  const wa = waNum($('f-phone').value.trim() || editing.phone_wa);
+  if (!wa) return toast('Add a valid WhatsApp number first', true);
+  const msg = $('sh-wa-text').value.trim();
+  window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+  if (hasV2Schema) {
+    const kind = waType === 'friday' ? 'friday_vip' : waType === 'inactive' ? 'inactivity' : 'update';
+    const { error } = await sb.rpc('admin_log_followup', { p_user_id: editing.id, p_kind: kind, p_channel: 'whatsapp', p_note: null });
+    if (!error) {
+      editing.last_contacted_at = new Date().toISOString();
+      if (kind === 'friday_vip') editing.last_friday_checkin_at = new Date().toISOString();
+      render();
+      toast('WhatsApp opened & follow-up logged');
+    }
+  }
+};
+
+$('btn-toggle-vip').onclick = async () => {
+  if (!editing) return;
+  if (!hasV2Schema) return toast('Run migration_dashboard_v2.sql in Supabase first', true);
+  const next = editing.tier === 'vip' ? 'regular' : 'vip';
+  $('btn-toggle-vip').disabled = true;
+  const { error } = await sb.rpc('admin_set_athlete_tier', { p_user_id: editing.id, p_tier: next });
+  $('btn-toggle-vip').disabled = false;
+  if (error) return toast(error.message, true);
+  editing.tier = next;
+  $('btn-toggle-vip').textContent = next === 'vip' ? 'VIP · Active' : 'Move to VIP';
+  render();
+  toast(next === 'vip' ? `${editing.full_name || 'Athlete'} is now VIP` : 'Moved to Regular');
+};
+
+$('btn-save-note').onclick = async () => {
+  if (!editing) return;
+  if (!hasV2Schema) return toast('Run migration_dashboard_v2.sql in Supabase first', true);
+  const btn = $('btn-save-note'); btn.disabled = true; btn.textContent = 'Saving…';
+  const note = $('f-note').value;
+  const { error } = await sb.rpc('admin_set_coach_notes', { p_user_id: editing.id, p_notes: note });
+  btn.disabled = false; btn.textContent = 'Save note';
+  if (error) return toast(error.message, true);
+  editing.coach_notes = note.trim() || null;
+  toast('Clinical note saved');
+};
+
+$('phase-advance').onclick = async () => {
+  const a = editing;
+  if (mode !== 'edit' || !a || pendingPhaseAdvances.has(a.id)) return;
+  const ph = a.current_phase;
+  if (!Number.isInteger(ph) || ph < 0 || ph >= 3) return;
+  if (!window.confirm(`Advance ${a.full_name || a.email} from Phase ${ph + 1} to Phase ${ph + 2}?`)) return;
+  pendingPhaseAdvances.add(a.id); renderPhaseBtn();
+  const { data, error } = await edgeFn('advance_phase', { user_id: a.id, expected_phase: ph });
+  pendingPhaseAdvances.delete(a.id);
+  if (error || data?.current_phase !== ph + 1) {
+    renderPhaseBtn();
+    return toast(error?.message || 'Could not advance phase', true);
+  }
+  a.current_phase = data.current_phase;
+  renderPhaseBtn(); render();
+  toast(`Advanced to Phase ${data.current_phase + 1}`);
+};
+
+$('pw-reset-btn').onclick = async () => {
+  const a = editing;
+  if (mode !== 'edit' || !a) return;
+  const custom = $('pw-custom').value.trim();
+  if (custom && custom.length < 8) return toast('Password must be at least 8 characters', true);
+  if (!window.confirm(`Reset password for ${a.full_name || a.email}? Their current password will stop working immediately.`)) return;
+  const btn = $('pw-reset-btn'); btn.disabled = true; btn.textContent = 'Resetting…';
+  const payload = { user_id: a.id };
+  if (custom) payload.password = custom;
+  const { data, error } = await edgeFn('reset_password', payload);
+  btn.disabled = false; btn.textContent = 'Reset password';
+  if (error) return toast(error.message, true);
+  const pw = data.temp_password, email = data.email || a.email;
+  $('pw-r-email').textContent = email;
+  $('pw-r-pass').textContent = pw;
+  $('pw-result').classList.remove('hide');
+  const waMsg = buildResetPwMsg(email, pw);
+  const wa = waNum($('f-phone').value.trim() || a.phone_wa);
+  $('pw-wa').href = wa ? `https://wa.me/${wa}?text=${encodeURIComponent(waMsg)}` : '#';
+  $('pw-wa').classList.toggle('hide', !wa);
+  $('pw-copy').onclick = () => copyText(pw, 'Password copied');
+  $('pw-copy-msg').onclick = () => copyText(waMsg, 'Message copied');
+  toast('Password updated');
+};
+
 $('d-confirm').oninput = () => {
-  const typed = $('d-confirm').value.trim().toLowerCase();
-  $('d-delete').disabled = !editing || typed !== String(editing.email || '').toLowerCase();
+  $('d-delete').disabled = !editing || $('d-confirm').value.trim().toLowerCase() !== String(editing.email || '').toLowerCase();
 };
 $('d-delete').onclick = async () => {
-  if(!editing) return;
+  if (!editing) return;
   const b = $('d-delete'), who = editing.email, id = editing.id;
   b.disabled = true; b.textContent = 'Deleting…';
   const { error } = await edgeFn('delete', { user_id: id });
-  if(error){ b.disabled = false; b.textContent = 'Delete permanently'; return toast(error.message, true); }
-  toast(who + ' deleted');
-  close(); load();
+  if (error) { b.disabled = false; b.textContent = 'Delete permanently'; return toast(error.message, true); }
+  toast(who + ' deleted'); closeSheet(); load();
 };
 
-document.querySelectorAll('.qbtn[data-add]').forEach(b => {
+document.querySelectorAll('[data-add]').forEach(b => {
   b.onclick = () => {
     const n = +b.dataset.add;
     const cur = $('f-exp').value ? new Date($('f-exp').value) : new Date();
-    const from = cur < new Date() ? new Date() : cur;   // renewing an expired athlete starts today
-    $('f-exp').value = iso(new Date(from.getTime() + n*DAY));
+    const from = cur < new Date() ? new Date() : cur;
+    $('f-exp').value = iso(new Date(from.getTime() + n * DAY));
   };
 });
 $('q-clear').onclick = () => { $('f-exp').value = ''; };
 
 $('sh-save').onclick = async () => {
-  if(mode === 'new') return createAthlete();
+  if (mode === 'new') return createAthlete();
   const b = $('sh-save'); b.disabled = true; b.textContent = 'Saving…';
   const expVal = $('f-exp').value;
-  const fail = err => { b.disabled = false; b.textContent = 'Save changes'; toast(err.message, true); };
-
-  // Expiry first — it is the higher-stakes field and the likelier failure,
-  // so a permission error here doesn't leave "saved" showing on a no-op.
   const { error: expErr } = await setExpiry(editing.id, expVal ? endOfDay(expVal + 'T00:00:00') : null);
-  if(expErr) return fail(expErr);
-
-  // The five columns `authenticated` actually holds a column grant on.
+  if (expErr) { b.disabled = false; b.textContent = 'Save changes'; return toast(expErr.message, true); }
   const { error } = await sb.from('user_profiles').update({
-    full_name:   $('f-name').value.trim()  || null,
-    phone_wa:    $('f-phone').value.trim() || null,
-    sport:       $('f-sport').value.trim() || null,
+    full_name: $('f-name').value.trim() || null,
+    phone_wa: $('f-phone').value.trim() || null,
+    sport: $('f-sport').value.trim() || null,
     injury_side: $('f-side').value || null,
     injury_date: $('f-injury').value || null
   }).eq('id', editing.id);
   b.disabled = false; b.textContent = 'Save changes';
-  if(error) return toast(error.message, true);
-  toast('Saved'); close(); load();
+  if (error) return toast(error.message, true);
+  toast('Saved'); closeSheet(); load();
 };
 
-/* ── create ── */
-async function createAthlete(){
-  const b = $('sh-save');
+async function createAthlete() {
   const email = $('f-email').value.trim();
-  if(!email || !email.includes('@')){ $('f-email').focus(); return toast('Email is required', true); }
-
-  b.disabled = true; b.textContent = 'Creating…';
-  const expVal = $('f-exp').value;
-  const phone  = $('f-phone').value.trim();
+  if (!email || !email.includes('@')) { $('f-email').focus(); return toast('Valid email is required', true); }
+  const b = $('sh-save'); b.disabled = true; b.textContent = 'Creating…';
+  const expVal = $('f-exp').value, phone = $('f-phone').value.trim(), fullName = $('f-name').value.trim();
   const { data, error } = await edgeFn('create', {
     email,
-    full_name:      $('f-name').value.trim() || null,
-    phone_wa:       phone || null,
-    expires_at:     expVal ? endOfDay(expVal + 'T00:00:00') : null,
+    full_name: fullName || null,
+    phone_wa: phone || null,
+    expires_at: expVal ? endOfDay(expVal + 'T00:00:00') : null,
     payment_method: $('f-pay-method').value || null,
-    payment_ref:    $('f-pay-ref').value.trim() || null,
-    amount_egp:     $('f-pay-amount').value || null
+    payment_ref: $('f-pay-ref').value.trim() || null,
+    amount_egp: $('f-pay-amount').value || null
   });
-  b.disabled = false; b.textContent = 'Create athlete';
-  if(error) return toast(error.message, true);
+  b.disabled = false; b.textContent = 'Create client';
+  if (error) return toast(error.message, true);
 
-  showResult(data, phone);
-  load();
-}
+  if ($('f-new-tier').value === 'vip' && hasV2Schema && data.user_id) {
+    await sb.rpc('admin_set_athlete_tier', { p_user_id: data.user_id, p_tier: 'vip' });
+  }
 
-/* The temporary password is returned once and never stored anywhere Amr can
-   read it back — surface it until he closes the sheet. */
-function showResult(d, phone){
-  $('r-email').textContent = d.email;
-  $('r-pass').textContent  = d.temp_password;
-  $('r-exp').textContent   = d.expires_at ? fmt(d.expires_at) : 'no access set';
-  $('r-grant').textContent = d.grant_recorded ? 'yes' : 'NO — ' + (d.grant_error || 'not recorded');
-
+  $('r-email').textContent = data.email;
+  $('r-pass').textContent = data.temp_password;
+  $('r-exp').textContent = data.expires_at ? fmt(data.expires_at) : 'No access set';
+  $('r-grant').textContent = data.grant_recorded ? 'Yes' : 'No';
   $('w-result').classList.remove('hide');
   $('w-payment').classList.add('hide');
   $('sh-save').classList.add('hide');
   $('sh-cancel').textContent = 'Done';
 
-  const msg = WA_NEW_ATHLETE_AR
-    .replace('{{email}}', d.email)
-    .replace('{{password}}', d.temp_password)
-    .replace('{{expires}}', d.expires_at ? fmt(d.expires_at) : '');
+  const msg = buildWelcomeMsg(fullName ? fullName.split(/\s+/)[0] : 'يا بطل', data.email, data.temp_password, data.expires_at ? fmt(data.expires_at) : '');
   const wa = waNum(phone);
-  $('r-wa').href = wa ? 'https://wa.me/' + wa + '?text=' + encodeURIComponent(msg) : '#';
-  $('r-wa').className = 'iconbtn' + (wa ? '' : ' off');
-  $('r-copy-pass').onclick = () => copy(d.temp_password, 'Password copied');
-  $('r-copy-all').onclick  = () => copy(msg, 'Message copied');
+  $('r-wa').href = wa ? `https://wa.me/${wa}?text=${encodeURIComponent(msg)}` : '#';
+  $('r-wa').classList.toggle('hide', !wa);
+  $('r-copy-pass').onclick = () => copyText(data.temp_password, 'Password copied');
+  $('r-copy-all').onclick = () => copyText(msg, 'Message copied');
+  load();
 }
+
+/* ── VIP Intake Formspree Helpers (Display, Paste, CSV Import) ── */
+function renderIntakeSection(a) {
+  const data = a?.intake_data;
+  const entries = data && typeof data === 'object'
+    ? Object.entries(data).filter(([k, v]) => v !== null && v !== undefined && String(v).trim() !== '' && !/^(_|submitted|consent|فهمت الغرض)/i.test(k))
+    : [];
+  if (!entries.length) {
+    $('sh-intake-view').innerHTML = `<div style="font-size:13px;color:var(--ink-muted)">No Formspree intake saved yet. Click <strong>Add / Edit</strong> to paste their form or import CSV in <em>Updates &amp; Export</em>.</div>`;
+    return;
+  }
+  const hasSafetyFlag = entries.some(([k, v]) => /أمان|الحالات التالية|safety/i.test(k) && !/لا ينطبق|none/i.test(String(v)));
+  $('sh-intake-view').innerHTML =
+    (hasSafetyFlag ? `<div style="background:var(--bad-soft);border:1px solid rgba(201,42,42,.35);color:var(--bad);border-radius:12px;padding:9px 12px;font-size:12.5px;font-weight:700;margin-bottom:8px">Safety flag reported on intake form — review carefully below.</div>` : '') +
+    `<div class="info-box ar" style="padding:10px 14px">${entries.map(([k, v]) =>
+      `<div class="info-row" style="flex-direction:column;gap:2px;padding:6px 0;border-bottom:1px solid var(--chalk-line)">
+        <span style="font-size:11.5px;color:var(--ink-muted);text-align:right">${esc(k)}</span>
+        <span style="font-size:13.5px;color:var(--ink);text-align:right;font-weight:700">${esc(v)}</span>
+      </div>`
+    ).join('')}</div>`;
+}
+
+$('btn-edit-intake').onclick = () => {
+  if (!editing) return;
+  const cur = editing.intake_data && typeof editing.intake_data === 'object'
+    ? Object.entries(editing.intake_data).map(([k, v]) => `${k}: ${v}`).join('\n')
+    : '';
+  $('f-intake-paste').value = cur;
+  $('sh-intake-edit').classList.toggle('hide');
+};
+$('btn-cancel-intake').onclick = () => $('sh-intake-edit').classList.add('hide');
+
+$('btn-save-intake').onclick = async () => {
+  if (!editing) return;
+  if (!hasV2Schema) return toast('Run migration_dashboard_v2.sql in Supabase first', true);
+  const raw = $('f-intake-paste').value.trim();
+  const parsed = {};
+  raw.split(/\r?\n/).forEach(line => {
+    const idx = line.indexOf(':');
+    if (idx > 0) {
+      const k = line.slice(0, idx).trim();
+      const v = line.slice(idx + 1).trim();
+      if (k && v) parsed[k] = v;
+    }
+  });
+  if (raw && !Object.keys(parsed).length) parsed['ملخص الاستمارة'] = raw;
+  const payload = Object.keys(parsed).length ? parsed : null;
+  const btn = $('btn-save-intake'); btn.disabled = true; btn.textContent = 'Saving…';
+  const { error } = await sb.rpc('admin_set_intake_data', { p_user_id: editing.id, p_intake: payload });
+  btn.disabled = false; btn.textContent = 'Save Intake to Supabase';
+  if (error) return toast(error.message, true);
+  editing.intake_data = payload;
+  renderIntakeSection(editing);
+  $('sh-intake-edit').classList.add('hide');
+  toast('VIP intake saved to Supabase');
+};
+
+function parseCSV(text) {
+  const rows = []; let row = [], cell = '', inQ = false;
+  const s = text.replace(/^\uFEFF/, '');
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i], n = s[i + 1];
+    if (inQ) {
+      if (c === '"' && n === '"') { cell += '"'; i++; }
+      else if (c === '"') inQ = false;
+      else cell += c;
+    } else {
+      if (c === '"') inQ = true;
+      else if (c === ',') { row.push(cell); cell = ''; }
+      else if (c === '\n' || (c === '\r' && n === '\n')) {
+        if (c === '\r') i++;
+        row.push(cell); rows.push(row); row = []; cell = '';
+      } else if (c !== '\r') cell += c;
+    }
+  }
+  if (cell.length || row.length) { row.push(cell); rows.push(row); }
+  if (rows.length < 2) return [];
+  const headers = rows[0].map(h => h.trim());
+  return rows.slice(1).filter(r => r.some(x => x.trim())).map(r => {
+    const obj = {};
+    headers.forEach((h, i) => { if (h && r[i] !== undefined && r[i].trim() !== '') obj[h] = r[i].trim(); });
+    return obj;
+  });
+}
+
+const normMatch = s => String(s || '').toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim();
+
+let pendingCsvRows = [];
+$('fs-csv-btn').onclick = () => $('fs-csv-file').click();
+$('fs-csv-file').onchange = async e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const text = await file.text();
+  const parsed = parseCSV(text);
+  e.target.value = '';
+  if (!parsed.length) return toast('CSV looks empty or invalid', true);
+
+  pendingCsvRows = parsed.map(obj => {
+    const nameKey = Object.keys(obj).find(k => /الاسم|full name|name/i.test(k));
+    const emailKey = Object.keys(obj).find(k => /email|ايميل|بريد/i.test(k));
+    const rawName = nameKey ? obj[nameKey] : '';
+    const rawEmail = emailKey ? obj[emailKey] : '';
+    const match = roster.find(a =>
+      (rawEmail && a.email && a.email.toLowerCase() === rawEmail.toLowerCase()) ||
+      (rawName && a.full_name && normMatch(a.full_name) === normMatch(rawName)) ||
+      (rawName && a.full_name && normMatch(a.full_name).includes(normMatch(rawName)))
+    );
+    return { obj, label: rawName || rawEmail || 'Submission', matchedId: match?.id || '' };
+  });
+
+  $('fs-csv-status').textContent = `${pendingCsvRows.length} submissions loaded`;
+  const opts = '<option value="">— Skip / Select athlete —</option>' +
+    roster.map(a => `<option value="${a.id}">${esc(a.full_name || a.email)} (${a.tier.toUpperCase()})</option>`).join('');
+
+  $('fs-preview').classList.remove('hide');
+  $('fs-preview').innerHTML = pendingCsvRows.map((r, i) => `
+    <div class="bc-wa-row">
+      <div style="font-weight:700;font-size:13.5px;color:var(--ink)">${esc(r.label)}</div>
+      <select class="sel-light" data-fs-idx="${i}" style="width:230px;padding:6px 10px;font-size:13px">${opts}</select>
+    </div>`).join('') +
+    `<div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end">
+      <button type="button" class="btn btn-chalk-out btn-sm" id="fs-cancel">Cancel</button>
+      <button type="button" class="btn btn-ember btn-sm" id="fs-apply">Save matched to Supabase</button>
+    </div>`;
+
+  pendingCsvRows.forEach((r, i) => {
+    const sel = document.querySelector(`[data-fs-idx="${i}"]`);
+    if (sel && r.matchedId) sel.value = r.matchedId;
+  });
+
+  $('fs-cancel').onclick = () => { $('fs-preview').classList.add('hide'); $('fs-csv-status').textContent = ''; };
+  $('fs-apply').onclick = async () => {
+    if (!hasV2Schema) return toast('Run migration_dashboard_v2.sql in Supabase first', true);
+    const btn = $('fs-apply'); btn.disabled = true; btn.textContent = 'Saving…';
+    let saved = 0;
+    for (let i = 0; i < pendingCsvRows.length; i++) {
+      const sel = document.querySelector(`[data-fs-idx="${i}"]`);
+      const uid = sel?.value;
+      if (!uid) continue;
+      const { error } = await sb.rpc('admin_set_intake_data', { p_user_id: uid, p_intake: pendingCsvRows[i].obj });
+      if (!error) saved++;
+    }
+    btn.disabled = false; btn.textContent = 'Save matched to Supabase';
+    $('fs-preview').classList.add('hide');
+    $('fs-csv-status').textContent = `Imported ${saved} intake profile(s)`;
+    toast(`Saved ${saved} VIP intake profile(s) to Supabase`);
+    load();
+  };
+};
+
+/* ── Top Nav, Filters, Scroll Buttons ── */
+document.querySelectorAll('#top-nav button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('#top-nav button').forEach(x => x.classList.toggle('on', x === b));
+    $('v-overview').classList.toggle('hide', b.dataset.v !== 'overview');
+    $('v-broadcast').classList.toggle('hide', b.dataset.v !== 'broadcast');
+  };
+});
+document.querySelectorAll('#filter-pills button').forEach(b => {
+  b.onclick = () => {
+    filter = b.dataset.f;
+    document.querySelectorAll('#filter-pills button').forEach(x => x.classList.toggle('on', x === b));
+    renderAllAthletes();
+  };
+});
+$('search-in').oninput = e => { query = e.target.value.trim().toLowerCase(); renderAllAthletes(); };
+$('scroll-l').onclick = () => $('vip-deck').scrollBy({ left: -360, behavior: 'smooth' });
+$('scroll-r').onclick = () => $('vip-deck').scrollBy({ left: 360, behavior: 'smooth' });
 
 boot();
 </script>
